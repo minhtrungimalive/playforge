@@ -17,6 +17,10 @@ Six skills that teach Claude to make games: from an idea to something playable o
 
 ![Characters: a realistic warrior, two chibi characters, a cartoon knight](docs/characters.jpg)
 
+A robed mage built with the realistic tier, casting an area spell in the sample viewer:
+
+![The caravan mage: portrait, meteor circle, frost nova, lightning](docs/mage.jpg)
+
 ## Install
 
 For Claude Code, copy the skills into your skills folder:

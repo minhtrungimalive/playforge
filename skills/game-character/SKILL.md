@@ -26,7 +26,7 @@ node subject.mjs hero.glb --type person --style realistic --screen 0.3    # also
 
 | Tier | When | How |
 |---|---|---|
-| **Realistic** | Grown-up 3D games, action, RPG, open world. The user names big-budget games, says "like real", or says a character is rough, stacked from blocks or badly proportioned | Read `references/realistic.md`, use `scripts/real/` |
+| **Realistic** | Grown-up 3D games, action, RPG, MMO, open world. The user names big-budget games, says "like real", or says a character is rough, stacked from blocks or badly proportioned | Read `references/realistic.md`, use `scripts/real/`. Two worked examples: an armoured warrior and a robed mage with a staff and three area spells |
 | **Seamless chibi** | Cute games that need polish, characters like collectible toys, or a game with its own rig whose characters look like stacked blocks | Read `references/chibi.md`, use `scripts/chibi/` |
 | **Cartoon** | Children's games, light phone games, 2D, pixel art, "make it cute" | The rest of this file |
 

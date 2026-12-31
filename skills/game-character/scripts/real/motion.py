@@ -6,10 +6,10 @@ bpy.context.scene.render.fps=30
 from mathutils import Matrix,Vector,Quaternion
 AN=RB+'Assets/Animations/'
 def restM(a): return {b.name:a.matrix_world@b.matrix_local for b in a.data.bones}
-def read(name,step=1,cap=1e9):
+def read(name,step=1,cap=1e9,start=0):
     """reads one Rocketbox clip: absolute rotation of each bone + hip position"""
     p=glob.glob(AN+f'*/{name}.max.fbx')[0]; o0=set(bpy.data.objects); a0=set(bpy.data.actions); bpy.ops.wm.fbx_import(filepath=p); new=[o for o in bpy.data.objects if o not in o0]; a=[o for o in new if o.type=='ARMATURE'][0]; ac=[x for x in bpy.data.actions if x not in a0]; fr=max((x.frame_range[:] for x in ac),key=lambda r:r[1]); Q={b.name:[] for b in a.data.bones}; H=[]
-    for f in range(int(fr[0]),int(min(fr[1],fr[0]+cap))+1,step):
+    for f in range(int(fr[0]+start),int(min(fr[1],fr[0]+start+cap))+1,step):
         bpy.context.scene.frame_set(f); M=a.matrix_world
         for b in a.pose.bones: Q[b.name].append((M@b.matrix).to_quaternion())
         H.append((M@a.pose.bones['Bip01 Pelvis'].matrix).translation.copy())

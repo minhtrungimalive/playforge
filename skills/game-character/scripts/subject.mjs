@@ -43,7 +43,7 @@ if(type==='person'){ // find the neck: the narrowest slice in the upper body, cl
   for(;k>0;k--){ headW=Math.max(headW,wd[k]); if(wd[k]<headW*.85&&wd[k-1]<=wd[k]) break; }          // going down from the crown: the head widens, then narrows
   for(neck=k;k>0;k--){ if(wd[k]<wd[neck]) neck=k; if(wd[k]>wd[neck]*1.3) break; }                    // keep going to the narrowest point before the shoulders widen
   const neckY=.5+(neck+.5)/N*.5, heads=1/(1-neckY), R={ realistic:[6.8,8.2], heroic:[7.8,9], stylised:[4,6.8], chibi:[1.8,3.8] }[style]||[6.8,8.2];
-  ok(heads>=R[0]&&heads<=R[1],`${f(heads,1)} heads tall, measured from the top to the narrowest point of the neck (${style}: ${R[0]} to ${R[1]}). A tall hat or hair counts as head; check by eye if it has one`,true);
+  ok(heads>=R[0]&&heads<=R[1],`${f(heads,1)} heads tall, measured from the top to the narrowest point of the neck (${style}: ${R[0]} to ${R[1]}). A tall hat, big hair, ears or a thick collar that hides the neck throw this off; check by eye if it has one`,true);
   const sh=(()=>{ let m=0; for(let i=0;i<P.length;i+=3){ const t=(P[i+1]-lo[1])/Ht; if(t>neckY-.13&&t<neckY-.03) m=Math.max(m,Math.abs(P[i]-cx)); } return m*2; })();
   if(skins.length&&sh<Ht*.9) say('note',`shoulders ${f(sh/headW,1)} head-widths across (a realistic adult is about 2 to 3; a chibi about 1)`); }
 if(type==='vehicle'){ const wh=parts.filter(p=>/wheel|tyre|tire/i.test(p.name)); ok(wh.length>=2,`${wh.length} separate wheel parts (names containing "wheel"): needed to spin and steer them`);
@@ -72,7 +72,7 @@ const budget=Math.round(px*px*.5/100)*100; ok(tris<=Math.max(1500,budget*3),`${M
 console.log('Physics');
 if(type==='person'||type==='creature'){ ok(skins.length>0,skins.length?'has a skeleton':'no skeleton: it cannot bend',type==='creature');
   const loop=clips.map(c=>c.getName()); ok(clips.length>0,clips.length?`${clips.length} clips: ${loop.slice(0,10).join(', ')}${loop.length>10?'…':''}`:'no clips',true);
-  const core=/hips?|pelvis|spine|chest|neck|head|clav|shoulder|arm|elbow|hand|finger|thumb|index|middle|ring|pinky|thigh|leg|calf|knee|foot|toe|root|bip01$|eye|jaw|brow|lid|lip|cheek|nose|tongue|teeth|face|twist|upleg|nub|footsteps|ponytail/i;
+  const core=/^bip\d*\s|^mixamorig|^def[-_]|hips?|pelvis|spine|chest|neck|head|clav|shoulder|arm|elbow|hand|finger|thumb|index|middle|ring|pinky|thigh|leg|calf|knee|foot|toe|root|bip01$|eye|jaw|brow|lid|lip|cheek|nose|tongue|teeth|face|twist|upleg|nub|footsteps|ponytail/i;
   const extra=[...new Set(skins.flatMap(s=>s.listJoints().map(j=>j.getName())))].filter(n=>!core.test(n)), moving=new Set(clips.flatMap(c=>c.listChannels().map(ch=>ch.getTargetNode()?.getName())));
   const sec=extra.filter(n=>moving.has(n)); ok(sec.length>0,sec.length?`${sec.length} bones for things that swing (${sec.slice(0,6).join(', ')}) and they move in the clips`:extra.length?`bones for loose parts exist (${extra.slice(0,5).join(', ')}) but no clip moves them`:'nothing swings: no bones for hair, cloth, tail or straps. Add them and drive them with springs, or the figure moves like a statue',true);
   say('note','feet: run check.mjs for sliding, and match the game speed to the clip'); }

@@ -8,6 +8,7 @@ import {ShaderPass} from 'three/examples/jsm/postprocessing/ShaderPass.js';
 import {OutputPass} from 'three/examples/jsm/postprocessing/OutputPass.js';
 import {dressReal,hairPass} from './real-material.js';
 import DATA from './models.js';
+import {makeSpells} from './spells.js';
 const $=s=>document.querySelector(s), Q=new URLSearchParams(location.search);
 const R=new THREE.WebGLRenderer({antialias:false,powerPreference:'high-performance'}); document.body.prepend(R.domElement);
 R.toneMapping=THREE.ACESFilmicToneMapping; R.shadowMap.enabled=true; R.shadowMap.type=THREE.PCFShadowMap;
@@ -53,14 +54,18 @@ const fin=new ShaderPass({uniforms:{tDiffuse:{value:null},t:{value:0}},vertexSha
 let W=1,H=1;function size(){W=innerWidth;H=innerHeight;const p=Math.min(devicePixelRatio,Q.has('lo')?1:PHONE?1.75:2);R.setPixelRatio(p);R.setSize(W,H);C.setPixelRatio(p);C.setSize(W,H);cam.aspect=W/H;cam.fov=W<H?36:28;cam.updateProjectionMatrix()}
 // ---------- characters
 const L=new GLTFLoader;L.setMeshoptDecoder(MeshoptDecoder);const CH={};let cur=null,name='';
+// spells: a one-shot clip, power gathering at the staff, then the effect at the moment the clip peaks
+const spells=makeSpells(S,cam),tip=new THREE.Vector3,glow=new THREE.Sprite(new THREE.SpriteMaterial({map:noiseTex((g,n)=>{const q=g.createRadialGradient(n/2,n/2,0,n/2,n/2,n/2);q.addColorStop(0,'#fff');q.addColorStop(.25,'rgba(120,220,255,.6)');q.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=q;g.fillRect(0,0,n,n)},128),blending:THREE.AdditiveBlending,depthWrite:false,transparent:true})),tipL=new THREE.PointLight(0x7fd8ff,0,5,2);glow.visible=false;S.add(glow,tipL);let casting=null,glowK=0;
+const tipAt=()=>cur.staff?cur.staff.localToWorld(tip.set(0,.86,0)):tip.set(P.x,1.6,P.z);
+function cast(sp){if(casting||!cur.A[sp.clip])return;const a=cur.A[sp.clip];a.reset();clip=sp.clip;casting={sp,t:0,end:a.getClip().duration-.35,done:false};spells.charge(tipAt,sp.color,sp.at);ui()}
 const LABEL={Idle:'Idle',LookAround:'Look around',Walk:'Walk',Run:'Run',RunFast:'Sprint',Wave:'Wave',Dance:'Jump'};
 // phones: reduce 4096 textures to 2048 to save memory
 const PHONE=matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<900;
 async function slim(root){const seen=new Set;const js=[];root.traverse(o=>{const m=o.material;if(!m)return;for(const k of['map','normalMap','roughnessMap','metalnessMap','aoMap']){const t=m[k];if(!t||seen.has(t)||!t.image||t.image.width<=2048)continue;seen.add(t);js.push(createImageBitmap(t.image,{resizeWidth:2048,resizeHeight:2048,resizeQuality:'high',premultiplyAlpha:'none',colorSpaceConversion:'none'}).then(i=>{t.image.close?.();t.image=i;t.needsUpdate=true}).catch(()=>{}))}});await Promise.all(js)}
-async function load(k){if(CH[k])return CH[k];const g=await new Promise((o,x)=>L.parse(DATA[k].data.buffer.slice(DATA[k].data.byteOffset,DATA[k].data.byteOffset+DATA[k].data.byteLength),'',o,x));const root=g.scene;let tri=0;root.traverse(o=>{if(o.isMesh){o.castShadow=o.receiveShadow=true;o.frustumCulled=false;tri+=o.geometry.index.count/3;dressReal(o,R)}});hairPass(root);if(PHONE)await slim(root);const mx=new THREE.AnimationMixer(root),A={};for(const c of g.animations){const a=mx.clipAction(c);A[c.name]=a;a.play();a.setEffectiveWeight(0)}A.Idle.setEffectiveWeight(1);return CH[k]={root,mx,A,tri,w:{Idle:1},sp:DATA[k].speed,def:DATA[k]}}
+async function load(k){if(CH[k])return CH[k];const g=await new Promise((o,x)=>L.parse(DATA[k].data.buffer.slice(DATA[k].data.byteOffset,DATA[k].data.byteOffset+DATA[k].data.byteLength),'',o,x));const root=g.scene;let tri=0;root.traverse(o=>{if(o.isMesh){o.castShadow=o.receiveShadow=true;o.frustumCulled=false;tri+=o.geometry.index.count/3;dressReal(o,R)}});hairPass(root);if(PHONE)await slim(root);const mx=new THREE.AnimationMixer(root),A={};for(const c of g.animations){const a=mx.clipAction(c);A[c.name]=a;a.play();a.setEffectiveWeight(0)}A.Idle.setEffectiveWeight(1);return CH[k]={root,mx,A,tri,w:{Idle:1},sp:DATA[k].speed,def:DATA[k],staff:root.getObjectByName('Staff')}}
 const P=new THREE.Vector3;let yaw=0,want=0,vel=0,clip='Idle',az=.45,el=.10,dist=1,zoom=1,tgt=0;
 async function pick(k){if(name==k)return;name=k;$('#ld').hidden=false;await new Promise(r=>setTimeout(r,30));const c=await load(k);if(name!=k)return;if(cur)S.remove(cur.root);cur=c;S.add(c.root);setMood(c.def.mood);clip='Idle';ui();$('#ld').hidden=true;$('#nm').textContent=c.def.title;$('#in').textContent=Math.round(c.tri/1000)+' thousand triangles, '+c.def.about}
-function ui(){for(const b of $('#ch').children)b.classList.toggle('on',b.dataset.k==name);$('#an').innerHTML='';for(const n in cur.A){const b=document.createElement('button');b.textContent=LABEL[n]||n;b.className=n==clip?'on':'';b.onclick=()=>{clip=n;ui()};$('#an').append(b)}}
+function ui(){for(const b of $('#ch').children)b.classList.toggle('on',b.dataset.k==name);$('#sp').innerHTML='';for(const sp of cur.def.spells||[]){const b=document.createElement('button');b.textContent=sp.name;b.className='spell'+(casting?.sp==sp?' on':'');b.onclick=()=>cast(sp);$('#sp').append(b)}$('#an').innerHTML='';for(const n in cur.A){if((cur.def.spells||[]).some(s=>s.clip==n))continue;const b=document.createElement('button');b.textContent=LABEL[n]||n;b.className=n==clip?'on':'';b.onclick=()=>{if(casting)return;clip=n;ui()};$('#an').append(b)}}
 for(const k in DATA){const b=document.createElement('button');b.dataset.k=k;b.textContent=DATA[k].title;b.onclick=()=>pick(k);$('#ch').append(b)}
 $('#face').onclick=()=>{zoom=zoom>.5?.26:1;$('#face').textContent=zoom<.5?'Full body':'Close-up'};
 // ---------- controls
@@ -72,16 +77,18 @@ const cp=new THREE.Vector3,ct=new THREE.Vector3(0,1,0);let first=1,T=0;const hea
 export function step(dt){T+=dt;if(!cur)return;
  let x=joy.x+(K.KeyD||K.ArrowRight?1:0)-(K.KeyA||K.ArrowLeft?1:0),y=joy.y+(K.KeyS||K.ArrowDown?1:0)-(K.KeyW||K.ArrowUp?1:0),l=Math.min(1,Math.hypot(x,y)),play=clip;
  const sw=cur.sp.Walk||1.2,sr=cur.sp.Run||2.9;
+ if(casting){l=0;casting.t+=dt;const s=casting.sp;if(!casting.done&&casting.t>=s.at){casting.done=true;spells.cast(s.kind,s.self?P:new THREE.Vector3(P.x+Math.sin(yaw)*4.2,0,P.z+Math.cos(yaw)*4.2))}if(casting.t>=casting.end){casting=null;clip='Idle';ui()}}
  if(l>.12){const a=Math.atan2(x,y)+az;let d=Math.atan2(Math.sin(a-yaw),Math.cos(a-yaw));yaw+=d*Math.min(1,dt*9);const sf=cur.sp.RunFast||sr;want=l>.94?(K.ShiftLeft?sf:sr):sw*(.7+l*.5);vel+=(want-vel)*Math.min(1,dt*6);play=vel>(sr+sf)/2&&cur.A.RunFast&&sf>sr?'RunFast':vel>(sw+sr)*.5?'Run':'Walk';clip='Idle'}else{vel+=(0-vel)*Math.min(1,dt*9)}
  if(vel>.05){P.x+=Math.sin(yaw)*vel*dt;P.z+=Math.cos(yaw)*vel*dt;const r=Math.hypot(P.x,P.z);if(r>6){P.x*=6/r;P.z*=6/r}}
  for(const n in cur.A){const a=cur.A[n],t=n==play?1:0;cur.w[n]=(cur.w[n]||0)+(t-(cur.w[n]||0))*Math.min(1,dt*8);a.setEffectiveWeight(cur.w[n]<.003?0:cur.w[n]);const s=cur.sp[n];a.timeScale=l>.12&&n==play&&s?Math.min(1.35,Math.max(.7,vel/s)):1}
- cur.mx.update(dt);cur.root.position.copy(P);cur.root.rotation.y=yaw;
+ cur.mx.update(dt);cur.root.position.copy(P);cur.root.rotation.y=yaw;cur.root.updateMatrixWorld(true);
+ spells.step(dt,R.domElement.height*.9);glow.visible=!!cur.staff;if(cur.staff){tipAt();glowK+=((casting&&!casting.done?1:0)-glowK)*Math.min(1,dt*6);const f=1+.08*Math.sin(T*5);glow.position.copy(tip);glow.scale.setScalar((.34+.9*glowK)*f);tipL.position.copy(tip);tipL.intensity=(1.2+10*glowK)*f}else tipL.intensity=0;
  zoomS+=(zoom-zoomS)*Math.min(1,dt*5);const hh=cur.def.height,port=W<H,D=(port?4.0:4.9)*dist*zoomS,ty=THREE.MathUtils.lerp(cur.def.eye,hh*.50,THREE.MathUtils.smoothstep(zoomS,.26,1));
- ct.lerp(new THREE.Vector3(P.x,ty,P.z),first?1:Math.min(1,dt*7));cp.set(ct.x+Math.sin(az)*Math.cos(el)*D,Math.max(.12,ct.y+Math.sin(el)*D),ct.z+Math.cos(az)*Math.cos(el)*D);cam.position.copy(cp);cam.lookAt(ct);if(port&&zoomS>.6)cam.position.y-=0;first=0;
+ ct.lerp(new THREE.Vector3(P.x,ty,P.z),first?1:Math.min(1,dt*7));cp.set(ct.x+Math.sin(az)*Math.cos(el)*D,Math.max(.12,ct.y+Math.sin(el)*D),ct.z+Math.cos(az)*Math.cos(el)*D);cam.position.copy(cp);cam.lookAt(ct);{const k=spells.shake;cam.position.x+=Math.sin(T*71)*k;cam.position.y+=Math.cos(T*83)*k}if(port&&zoomS>.6)cam.position.y-=0;first=0;
  const m=MOOD[mood],q=(v,l)=>l.position.set(P.x+v[0],v[1],P.z+v[2]);q(m.pos,sun);q(m.rimPos,rim);sun.target.position.set(P.x,.9,P.z);rim.target.position.copy(sun.target.position);
  for(let i=0;i<PN;i++){const s=mood=='citynight'?-3.4:.25+.2*(i%5)/5;pp[i*3+1]+=s*dt;pp[i*3]+=Math.sin(T+i)*.06*dt;if(pp[i*3+1]>5)pp[i*3+1]=0;if(pp[i*3+1]<0)pp[i*3+1]=5}pg.attributes.position.needsUpdate=true;fin.uniforms.t.value=(T*60|0)%997;sky.position.set(cam.position.x,0,cam.position.z)}
 let zoomS=1;
 addEventListener('resize',size);size();setMood('sunset');
-window.G={step,render:()=>C.render(),pick,set(o){if('az'in o)az=o.az;if('el'in o)el=o.el;if('zoom'in o){zoom=zoomS=o.zoom}if('dist'in o)dist=o.dist;if('clip'in o)clip=o.clip;if('yaw'in o)yaw=o.yaw;first=1},get cur(){return cur},P,joy,info:R.info,S,R};
+window.G={step,render:()=>C.render(),pick,cast:i=>cast(cur.def.spells[i]),set(o){if('az'in o)az=o.az;if('el'in o)el=o.el;if('zoom'in o){zoom=zoomS=o.zoom}if('dist'in o)dist=o.dist;if('clip'in o)clip=o.clip;if('yaw'in o)yaw=o.yaw;first=1},get cur(){return cur},P,joy,info:R.info,S,R};
 await pick(Q.get('c')||Object.keys(DATA)[0]);let last=0;
 if(!Q.has('test'))R.setAnimationLoop(t=>{const dt=Math.min(.05,(t-last)/1000);last=t;step(dt);C.render()});

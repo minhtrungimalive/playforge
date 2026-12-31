@@ -1,3 +1,5 @@
-{"warrior":{"file":"warrior.glb","title":"Drum Warrior","about":"lamellar armour with bronze drum patterns","mood":"sunset","height":1.88,"eye":1.69,"speed":{"Walk":1.01,"Run":2.88,"RunFast":5.84}},
-"alex":{"file":"alex.glb","title":"Alex","about":"city night","mood":"citynight","height":1.83,"eye":1.68,"speed":{"Walk":1.01,"Run":2.88}},
-"mia":{"file":"mia.glb","title":"Mia","about":"street driver","mood":"citynight","height":1.73,"eye":1.60,"speed":{"Walk":1.21,"Run":2.77}}}
+{"mage": {"file": "mage.glb", "title": "Caravan Mage", "about": "robe, mantle and staff; three area spells", "mood": "sunset", "height": 1.86, "eye": 1.66, "speed": {"Walk": 1.01, "Run": 2.88},
+"spells": [{"name": "Meteor Storm", "clip": "CastStorm", "kind": "storm", "at": 1.5, "color": [3, 1, 0.2]}, {"name": "Frost Nova", "clip": "CastNova", "kind": "nova", "at": 1.6, "self": true, "color": [0.5, 1.4, 3]}, {"name": "Thunder Circle", "clip": "CastFocus", "kind": "thunder", "at": 1.3, "color": [1.6, 1, 3]}]},
+"warrior": {"file": "warrior.glb", "title": "Drum Warrior", "about": "lamellar armour with bronze drum patterns", "mood": "sunset", "height": 1.88, "eye": 1.69, "speed": {"Walk": 1.01, "Run": 2.88, "RunFast": 5.84}},
+"alex": {"file": "alex.glb", "title": "Alex", "about": "city night", "mood": "citynight", "height": 1.83, "eye": 1.68, "speed": {"Walk": 1.01, "Run": 2.88}},
+"mia": {"file": "mia.glb", "title": "Mia", "about": "street driver", "mood": "citynight", "height": 1.73, "eye": 1.6, "speed": {"Walk": 1.21, "Run": 2.77}}}
