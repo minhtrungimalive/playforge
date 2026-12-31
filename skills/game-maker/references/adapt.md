@@ -40,4 +40,4 @@ If a skill is missing in this session, do that part yourself to the same standar
 
 Keep only the parts nobody sees: loop, touch, sound, saving, tests. Rules, art, colours, names and sounds are made new from the brief. The fireflies, the fruit market, the lighthouse island and the rainy street are examples; put them in a user's game only if they ask.
 
-To keep two games from looking alike, change at least three of six things: palette, dominant shape, camera angle, time and weather, material (paper cut-out, clay, neon, ink, pixels), rhythm of movement.
+To keep two games from looking alike, change at least three of six things: palette, dominant shape, camera angle, time and weather, material (paper cut-out, clay, neon, ink, pixels), rhythm of movement. `art-direction.md` has a table to pick from.

@@ -8,7 +8,7 @@ Six skills that teach Claude to make games: from an idea to something playable o
 
 | Skill | What it does |
 |---|---|
-| [game-maker](skills/game-maker/SKILL.md) | The starting point for any genre. Three playable 2D samples, a shared quality standard, and a script that grades any HTML game |
+| [game-maker](skills/game-maker/SKILL.md) | The starting point for any genre. Three playable 2D samples, an art kit (background layers, light, tiles, outlined sprites), one theme per game with a contrast check, designed screens, a shared quality standard, and a script that grades any HTML game |
 | [game-3d-web](skills/game-3d-web/SKILL.md) | 3D games in the browser with Three.js. Two playable samples: island adventure and city driving |
 | [game-character](skills/game-character/SKILL.md) | Characters in three tiers: realistic, seamless chibi, cartoon. Exports GLB, sprite sheets and pixel art |
 | [game-graphics-12](skills/game-graphics-12/SKILL.md) | Twelve techniques, in order, that take flat graphics to near-realistic |
@@ -16,6 +16,23 @@ Six skills that teach Claude to make games: from an idea to something playable o
 | [game-from-video](skills/game-from-video/SKILL.md) | Turns a gameplay video into a brief you can build from |
 
 ![Characters: a realistic warrior, two chibi characters, a cartoon knight](docs/characters.jpg)
+
+## Organised like a studio
+
+Each skill, and each guide inside it, stands in for one department. The aim is work that could ship, not work that merely runs.
+
+| Department | Where it lives | State |
+|---|---|---|
+| Engineering and QA | `game-maker` core, bots, `audit.py`; `game-3d-web` | In place |
+| Characters | `game-character` | In place |
+| 3D graphics | `game-graphics-12` | In place |
+| Art direction | `game-maker/references/art-direction.md`, `theme.js` | In place for 2D |
+| 2D art | `game-maker/references/art-2d.md`, `art.js` | In place |
+| Interface | `game-maker/references/ui.md`, `ui.js` | In place for 2D |
+| Level design and difficulty | | Next |
+| First-minute teaching | | Next |
+
+![The 2D samples before and after the art and interface work](docs/2d-before-after.jpg)
 
 ## Install
 

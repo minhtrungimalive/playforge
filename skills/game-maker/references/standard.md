@@ -32,12 +32,12 @@ Open the pictures `audit.py` took and answer each question honestly:
 
 ## Gate D. Polish
 - [ ] **Character of its own**: one art direction that fits in a sentence and belongs to this game. With the name covered it cannot be mistaken for the sample.
-- [ ] A palette chosen up front and used consistently for characters, scene, buttons and text.
+- [ ] A palette chosen up front and used consistently for characters, scene, buttons and text. In the 2D starter: one `theme`, and `checkTheme` passes (`art-direction.md`).
 - [ ] The main subject has detail and moves even at rest. Characters: up close there is a face, hair, hands and folds in the cloth; limbs are not stiff; they stand out from the background even in shade.
-- [ ] Light or depth: shadows, background layers, glow, mist.
+- [ ] Light **and** depth: at least three background layers or a light pass, contact shadows under things, one consistent outline or highlight (`art-2d.md`).
 - [ ] Difficulty comes in waves; at least three new things appear over a round or between levels.
 - [ ] Sounds made for this game, with ambience or music, not harsh when repeated.
-- [ ] The opening, winning and losing screens are designed, not plain text boxes.
+- [ ] The opening, winning and losing screens are designed, not plain text boxes: a logo, one main button, stars or progress, in the game's own colours (`ui.md`).
 - [ ] Holds 60 FPS on a mid-range device or lowers its own quality. If not measured on a real device, say so.
 - [ ] Models, fonts and music have valid sources, written down.
 

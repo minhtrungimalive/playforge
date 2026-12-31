@@ -1,20 +1,74 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#12161f">
 <title>Three sample games</title>
 <style>
-*{box-sizing:border-box;margin:0}html,body{height:100%;overflow:hidden;background:#12161f;color:#fff;font:600 16px/1.4 "Be Vietnam Pro",Roboto,"Segoe UI",system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
-canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
-button{font:inherit;color:inherit;border:0;min-height:48px;border-radius:12px;padding:0 18px;cursor:pointer}button:focus-visible{outline:3px solid #ffd45c;outline-offset:2px}
-#bar{position:fixed;top:max(10px,env(safe-area-inset-top));right:10px;display:flex;gap:8px}#bar button{background:#0008;padding:0 14px;min-width:48px}
-#pad{position:fixed;left:0;right:0;bottom:max(14px,env(safe-area-inset-bottom));display:flex;gap:10px;padding:0 14px;pointer-events:none}#pad button{pointer-events:auto;touch-action:none;background:#ffffff24;height:76px;width:76px;font-size:26px}#pad button:last-child{margin-left:auto;width:96px}#pad button.on{background:#ffffff55}
-#sheet{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;padding:24px;text-align:center;background:#0b0e15d9}
-#sheet h1{font-size:30px;line-height:1.2;text-wrap:balance}#sheet p{max-width:34ch;font-weight:500;color:#d5dae6}#sheet .go{background:#ffd45c;color:#241a00;min-width:210px}#sheet .alt{background:#ffffff1f;min-width:210px}
+/* Every colour, the typeface and the corner radius come from the game's theme (src/theme.js) through these variables. */
+:root{--bg:#12161f;--bg2:#1d2433;--ink:#fff;--dim:#b9c0d0;--panel:#161b28;--panel2:#20273a;--line:#ffffff24;--accent:#ffd45c;--accent-lo:#a8842a;--accent-hi:#ffe9a6;--on-accent:#241a00;--bad:#ff6b5e;--good:#7fe0a0;--light:#fff1c0;--scrim:#0b0e15b8;--font:system-ui,sans-serif;--radius:16px;--tilt:-2deg}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font:600 17px/1.4 var(--font);touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+svg{width:1.25em;height:1.25em;fill:currentColor;flex:none;display:block}
 [hidden]{display:none!important}
+
+/* Buttons: a solid face on a darker edge, so they look pressable and sink when pressed */
+button{font:800 18px/1 var(--font);color:var(--ink);border:0;min-height:52px;border-radius:var(--radius);padding:0 22px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:10px;transition:transform .08s,box-shadow .08s,filter .15s}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.go{background:linear-gradient(var(--accent-hi),var(--accent) 45%);color:var(--on-accent);box-shadow:0 5px 0 var(--accent-lo),0 12px 22px #0006;min-width:220px;min-height:60px;font-size:21px}
+.alt{background:var(--panel2);box-shadow:0 4px 0 #0007,inset 0 0 0 1.5px var(--line);min-width:220px}
+.go:active,.alt:active,.pick:active{transform:translateY(4px);box-shadow:0 1px 0 var(--accent-lo)}.alt:active,.pick:active{box-shadow:0 0 0 #0007,inset 0 0 0 1.5px var(--line)}
+@media(hover:hover){button:hover{filter:brightness(1.08)}}
+
+/* In-game bar and touch pad */
+#hud{position:fixed;top:max(10px,env(safe-area-inset-top));left:max(10px,env(safe-area-inset-left));display:grid;gap:6px;justify-items:start;pointer-events:none}
+#hud .row{display:flex;gap:6px}
+.chip{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:0 12px;border-radius:99px;background:color-mix(in srgb,var(--panel) 72%,transparent);box-shadow:inset 0 0 0 1.5px var(--line);font-weight:800;font-size:17px;font-variant-numeric:tabular-nums;white-space:nowrap;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.chip svg{color:var(--accent)}.chip.hearts{gap:3px}.chip.hearts svg{color:var(--bad)}.chip.hearts svg.off{color:var(--line)}
+.chip.bump{animation:bump .28s}
+#bar{position:fixed;top:max(10px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right));display:flex;gap:8px}
+#bar button{min-width:48px;min-height:48px;padding:0;background:color-mix(in srgb,var(--panel) 72%,transparent);box-shadow:inset 0 0 0 1.5px var(--line);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}#bar button:active{transform:scale(.92)}
+#mute[aria-pressed=true] .on,#mute[aria-pressed=false] .off{display:none}
+#pad{position:fixed;left:0;right:0;bottom:max(14px,env(safe-area-inset-bottom));display:flex;gap:12px;padding:0 max(14px,env(safe-area-inset-left));pointer-events:none}
+#pad button{pointer-events:auto;touch-action:none;height:78px;width:78px;padding:0;font-size:26px;border-radius:26px;background:color-mix(in srgb,var(--panel) 55%,transparent);box-shadow:inset 0 0 0 2px var(--line),0 4px 0 #0005}
+#pad button:last-child{margin-left:auto;width:98px;border-radius:99px;color:var(--on-accent);background:color-mix(in srgb,var(--accent) 88%,transparent);box-shadow:0 4px 0 var(--accent-lo)}
+#pad button.on{transform:translateY(4px);box-shadow:inset 0 0 0 2px var(--line);filter:brightness(1.25)}
+
+/* Screens: title, pause, result, game list */
+#sheet{position:fixed;inset:0;display:grid;place-items:center;padding:max(16px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom));text-align:center;background:radial-gradient(120% 90% at 50% 42%,color-mix(in srgb,var(--scrim) 45%,transparent) 0,var(--scrim) 80%);overflow:hidden}
+#sheet.dim{background:radial-gradient(90% 70% at 50% 0,color-mix(in srgb,var(--bg2) 70%,transparent),transparent),var(--scrim);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}
+.box{display:grid;justify-items:center;gap:14px;max-width:min(92vw,440px)}
+.box.card{background:linear-gradient(var(--panel2),var(--panel));padding:26px 24px 24px;border-radius:calc(var(--radius) + 10px);box-shadow:0 0 0 1.5px var(--line),0 24px 60px #000a;min-width:min(88vw,330px)}
+.box.wide{max-width:min(94vw,780px)}
+.box>*{animation:rise .42s cubic-bezier(.2,.9,.3,1.2) both;animation-delay:calc(var(--i,0)*55ms)}
+.tag{font-size:14px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--on-accent);background:var(--accent);padding:5px 12px;border-radius:99px}
+h1{font-size:30px;line-height:1.1;font-weight:900;text-wrap:balance}
+h1.logo{font-size:clamp(40px,11.5vw,68px);letter-spacing:-.01em;rotate:var(--tilt);text-shadow:0 3px 0 var(--accent-lo),0 7px 0 #000a,0 14px 30px #000c;color:var(--accent-hi);padding:0 6px 8px}
+p{max-width:32ch;font-weight:600;color:var(--dim)}
+.plate{background:color-mix(in srgb,var(--panel) 80%,transparent);padding:12px 16px;border-radius:var(--radius);color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+/* The main button calls for attention with a ring, not by moving: a moving target is harder to tap */
+.go.pulse{position:relative}.go.pulse::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:0 0 0 0 var(--accent);animation:ring 1.7s 1s ease-out infinite;pointer-events:none}
+.stars{display:flex;gap:6px;font-size:44px;margin:-2px 0 2px}.stars svg{color:var(--line);filter:drop-shadow(0 3px 0 #0006)}.stars svg:nth-child(2){translate:0 -8px;scale:1.18}
+.stars svg.on{color:var(--accent);animation:pop .5s cubic-bezier(.2,1.6,.4,1) both;animation-delay:calc(.35s + var(--n)*.22s)}
+.score{font-size:54px;font-weight:900;line-height:1;font-variant-numeric:tabular-nums;color:var(--ink)}.score small{display:block;font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);margin-top:6px}
+.ribbon{background:var(--good);color:#06260f;font-weight:900;padding:6px 16px;border-radius:99px;rotate:var(--tilt)}
+.meter{width:min(70vw,250px);height:12px;border-radius:99px;background:var(--line);overflow:hidden}.meter i{display:block;height:100%;width:var(--v);background:var(--accent);border-radius:99px;animation:grow .9s .3s cubic-bezier(.2,.8,.2,1) both}
+.games{display:grid;gap:12px;grid-template-columns:1fr;width:min(92vw,400px)}
+.pick{display:grid;grid-template-columns:120px 1fr;gap:0 14px;align-items:center;text-align:left;padding:8px 14px 8px 8px;min-height:92px;background:var(--panel2);box-shadow:0 4px 0 #0007,inset 0 0 0 1.5px var(--line);font-size:19px;line-height:1.15}
+.pick canvas{width:120px;height:88px;border-radius:calc(var(--radius) - 5px);grid-row:span 2;background:var(--bg)}.pick b{align-self:end}.pick small{align-self:start;font-size:14px;font-weight:700;color:var(--dim);margin-top:4px}
+@media(min-width:700px){.games{grid-template-columns:repeat(auto-fit,minmax(200px,1fr));width:min(94vw,780px)}.pick{grid-template-columns:1fr;text-align:center;padding:10px 10px 16px;gap:0}.pick canvas{width:100%;height:auto;aspect-ratio:4/3;grid-row:auto;margin-bottom:12px}}
+#wipe{position:fixed;inset:0;background:var(--bg);pointer-events:none;opacity:0}
+@keyframes rise{from{opacity:0;transform:translateY(18px) scale(.96)}}@keyframes ring{from{box-shadow:0 0 0 0 var(--accent);opacity:.7}to{box-shadow:0 0 0 16px var(--accent);opacity:0}}@keyframes pop{from{transform:scale(0) rotate(-40deg);color:var(--accent-hi)}}@keyframes bump{40%{transform:scale(1.18)}}@keyframes grow{from{width:0}}
+body.away *,body.away *::after{animation-play-state:paused!important}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media(max-height:430px){.box{gap:8px}h1.logo{font-size:40px}.box.card{padding:16px 20px}.stars{font-size:32px}.score{font-size:38px}.go{min-height:52px}.pick canvas{aspect-ratio:16/9}}
 </style></head><body>
 <canvas id="c"></canvas>
-<div id="bar" hidden><button id="mute" aria-label="Mute" aria-pressed="false">♪</button><button id="pause" aria-label="Pause">Ⅱ</button></div>
-<div id="pad" hidden><button data-k="left" aria-label="Left">◀</button><button data-k="right" aria-label="Right">▶</button><button data-k="jump" aria-label="Jump">▲</button></div>
-<div id="sheet" role="dialog"></div>
+<div id="hud" hidden></div>
+<div id="bar" hidden><button id="mute" aria-label="Mute" aria-pressed="false"></button><button id="pause" aria-label="Pause"></button></div>
+<div id="pad" hidden><button data-k="left" aria-label="Left"></button><button data-k="right" aria-label="Right"></button><button data-k="jump" aria-label="Jump"></button></div>
+<div id="sheet" role="dialog" aria-modal="true"></div>
+<div id="wipe"></div>
 <script type="module" src="./src/main.js"></script>
 </body></html>
