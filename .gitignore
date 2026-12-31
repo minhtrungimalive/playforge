@@ -1,0 +1,11 @@
+node_modules/
+dist/
+out/
+audit/
+rocketbox/
+__pycache__/
+*.pyc
+*.blend
+*.skill
+.DS_Store
+package-lock.json

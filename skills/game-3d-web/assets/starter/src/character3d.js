@@ -1,0 +1,17 @@
+// Runs a GLB character in Three.js: smooth clip blending, steps matched to speed, automatic blinking, expressions.
+// const c = await Character3D.load(bytesOrUrl); scene.add(c.root); every frame: c.locomotion({speed,ground,vy}); c.update(dt)
+import * as THREE from 'three'; import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+const ONCE=['Jump','Attack','Attack2','Punch','Kick','Shoot','Cast','Throw','Dodge','Hurt','Die','Land','Interact','PickUp'];
+// The character's own light: a bright rim and a little even fill, so it never sinks into the scene's shadows
+function light(m,k){ if(m.userData.rim) return; m.userData.rim=1; m.onBeforeCompile=s=>{ s.uniforms.uRim={value:k}; s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform float uRim;').replace('#include <opaque_fragment>','{ float f=pow(1.-saturate(dot(normal,normalize(vViewPosition))),3.); outgoingLight+=diffuseColor.rgb*uRim*.42+vec3(1.,.93,.82)*f*uRim*(.35+.65*saturate(normal.y+.4)); }\n#include <opaque_fragment>'); }; }
+export class Character3D{
+  static async load(src,opt){ const L=new GLTFLoader(), g=typeof src==='string'?await L.loadAsync(src):await L.parseAsync(src.buffer.slice(src.byteOffset,src.byteOffset+src.byteLength),''); return new Character3D(g,opt); }
+  constructor(g,{names={},shadow=true,rim=.35}={}){ this.root=g.scene; this.faces=[]; this.names=names; this.mix=new THREE.AnimationMixer(g.scene); this.act={}; this.info={}; g.scene.traverse(o=>{ if(o.userData?.clips) this.info=o.userData.clips; if(o.isMesh){ o.castShadow=o.receiveShadow=shadow; o.frustumCulled=false; if(o.morphTargetDictionary) this.faces.push(o); if(rim) light(o.material,rim); } }); // names: { Run:'Running' } when the file uses other names
+    for(const a of g.animations){ const k=this.act[a.name]=this.mix.clipAction(a); if(ONCE.includes(a.name)){ k.setLoop(THREE.LoopOnce); k.clampWhenFinished=true; } } this.t=0; this.nb=2; this.reset(); }
+  reset(){ this.mix.stopAllAction(); this.cur=null; this.expr=null; this.exprT=0; this.busy=0; this.play('Idle',0); }
+  play(n,fade=.14,speed=1){ n=this.names[n]||n; const a=this.act[n]; if(!a) return; if(this.cur!==n){ const p=this.act[this.cur]; a.reset().setEffectiveWeight(1).fadeIn(fade).play(); if(p) p.fadeOut(fade); this.cur=n; } a.timeScale=speed; }
+  once(n,fade=.06){ this.cur=null; this.play(n,fade); this.busy=this.act[n]?.getClip().duration??0; }                 // attacks: locomotion() waits until this ends
+  locomotion({speed,ground,vy=0}){ if(this.busy>0) return; const w=this.info.Walk?.speed||1.4, r=this.info.Run?.speed||4; if(!ground) this.play(vy>0?'Jump':'Fall',vy>0?.06:.18); else if(speed<.15) this.play('Idle',.18); else if(speed<(w+r)/2) this.play('Walk',.14,THREE.MathUtils.clamp(speed/w,.5,2.2)); else this.play('Run',.14,THREE.MathUtils.clamp(speed/r,.6,2.6)); }
+  face(e,sec=0){ this.expr=e; this.exprT=sec; }
+  update(dt){ this.t+=dt; this.busy-=dt; this.mix.update(dt); if(this.exprT>0&&(this.exprT-=dt)<=0) this.expr=null; if(!this.faces.length) return; const m=this.faces[0]; if(this.t>this.nb+.14) this.nb=this.t+1.8+Math.random()*3; for(const k in m.morphTargetDictionary){ const i=m.morphTargetDictionary[k], on=k===this.expr||(k==='blink'&&!this.expr&&this.t>this.nb); const v=m.morphTargetInfluences[i]+((on?1:0)-m.morphTargetInfluences[i])*Math.min(1,dt*(k==='blink'?38:14)); for(const f of this.faces) f.morphTargetInfluences[i]=v; } }
+}

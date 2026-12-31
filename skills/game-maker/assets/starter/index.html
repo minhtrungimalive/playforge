@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<title>Three sample games</title>
+<style>
+*{box-sizing:border-box;margin:0}html,body{height:100%;overflow:hidden;background:#12161f;color:#fff;font:600 16px/1.4 "Be Vietnam Pro",Roboto,"Segoe UI",system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+button{font:inherit;color:inherit;border:0;min-height:48px;border-radius:12px;padding:0 18px;cursor:pointer}button:focus-visible{outline:3px solid #ffd45c;outline-offset:2px}
+#bar{position:fixed;top:max(10px,env(safe-area-inset-top));right:10px;display:flex;gap:8px}#bar button{background:#0008;padding:0 14px;min-width:48px}
+#pad{position:fixed;left:0;right:0;bottom:max(14px,env(safe-area-inset-bottom));display:flex;gap:10px;padding:0 14px;pointer-events:none}#pad button{pointer-events:auto;touch-action:none;background:#ffffff24;height:76px;width:76px;font-size:26px}#pad button:last-child{margin-left:auto;width:96px}#pad button.on{background:#ffffff55}
+#sheet{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;padding:24px;text-align:center;background:#0b0e15d9}
+#sheet h1{font-size:30px;line-height:1.2;text-wrap:balance}#sheet p{max-width:34ch;font-weight:500;color:#d5dae6}#sheet .go{background:#ffd45c;color:#241a00;min-width:210px}#sheet .alt{background:#ffffff1f;min-width:210px}
+[hidden]{display:none!important}
+</style></head><body>
+<canvas id="c"></canvas>
+<div id="bar" hidden><button id="mute" aria-label="Mute" aria-pressed="false">♪</button><button id="pause" aria-label="Pause">Ⅱ</button></div>
+<div id="pad" hidden><button data-k="left" aria-label="Left">◀</button><button data-k="right" aria-label="Right">▶</button><button data-k="jump" aria-label="Jump">▲</button></div>
+<div id="sheet" role="dialog"></div>
+<script type="module" src="./src/main.js"></script>
+</body></html>

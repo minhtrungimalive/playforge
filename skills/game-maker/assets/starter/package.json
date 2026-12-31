@@ -1,0 +1,1 @@
+{ "name":"game-starter","private":true,"type":"module","scripts":{"build":"node build.mjs","test":"node playtest.mjs"},"devDependencies":{"esbuild":"^0.28.2"} }

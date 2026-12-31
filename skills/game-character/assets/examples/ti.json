@@ -1,0 +1,1 @@
+{ "name":"Ti", "height":1.35, "heads":2.9, "skin":"#f2c09a", "hair":{"style":"short","color":"#33201a"}, "eyes":{"style":"big","color":"#6b3f22"}, "hat":{"style":"nonla"}, "top":{"style":"jacket","color":"#e8893a","sleeve":0.55,"trim":"#fff0d0"}, "bottom":{"style":"pants","color":"#2f5d6b","length":0.62}, "shoes":"#f3ede0", "scarf":"#d23c3c", "pack":"#8a5a34" }

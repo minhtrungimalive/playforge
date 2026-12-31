@@ -1,0 +1,1 @@
+{ "name":"game-character-tools","private":true,"type":"module","dependencies":{"three":"0.188.0","@gltf-transform/core":"^4","three-mesh-bvh":"^0.10.1","esbuild":"^0.28.2"} }

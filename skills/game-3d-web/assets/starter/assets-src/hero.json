@@ -1,0 +1,4 @@
+{ "in":"CarConcept.glb", "out":"../src/models/hero.glb", "tris":36000, "error":0.002,
+  "drop":["Wipers","^Interior","Pedal","Engine","License","HoodInterior","BodyHoodUnder","Handle01"],
+  "roles":{ "^Paint 1":"paint","^Paint 2":"trim","^Glass":"glass","^Brakelight":"tail","^Signal":"signal","^Headlight":"head","^Mirror":"chrome","^Rim":"rim","^Disc":"disc","^Brake$":"caliper","^Tire":"tire",".*":"black" },
+  "wheel":{ "node":"WheelRearL","name":"wheel","center":[0.98,0.38,-1.31],"others":"^Wheel(Front|Rear)" } }

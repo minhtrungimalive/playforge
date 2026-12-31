@@ -1,0 +1,1 @@
+{ "name":"Inky the Cat", "height":1.1, "heads":2.4, "skin":"#5a5672", "muzzle":"#e9e2ea", "hair":{"style":"none","color":"#5a5672"}, "eyes":{"style":"big","color":"#f2b92e","gap":1.05}, "ears":"cat", "tail":true, "brows":false, "blush":false, "top":{"style":"robe","color":"#5b3fa8","sleeve":0.85,"trim":"#f0c040"}, "shoes":"#2f2b40", "scarf":"#f0c040", "prop":{"style":"staff"} }
