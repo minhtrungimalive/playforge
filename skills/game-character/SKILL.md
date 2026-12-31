@@ -1,9 +1,26 @@
 ---
 name: game-character
-description: Creates characters for 2D and 3D games in three tiers, realistic (real human bodies, detailed skin and cloth, armour, cloth simulation, motion captured from people), seamless chibi (sculpted as one continuous surface, can be worn over a game's existing rig) and cartoon (a GLB built from a design file, 23 clips, sprite sheets, pixel art). Use when someone wants a character, hero, NPC, warrior, sprite, walk cycle, rig or character animation, names a big-budget game as a quality reference, says a character looks ugly, rough, stiff or badly proportioned, or has a GLB to check or put into a game.
+description: Works out the cast a game needs (people, creatures, vehicles, props) from what the game is, and creates characters for 2D and 3D games in three tiers, realistic (real human bodies, detailed skin and cloth, armour, cloth simulation, motion captured from people), seamless chibi (sculpted as one continuous surface, can be worn over a game's existing rig) and cartoon (a GLB built from a design file, 23 clips, sprite sheets, pixel art). Use when someone wants a character, hero, NPC, enemy, warrior, monster, a set of characters for a game, a vehicle or other main subject judged, a sprite, walk cycle, rig or character animation, names a big-budget game as a quality reference, says a character looks ugly, rough, stiff or badly proportioned, or has a GLB to check or put into a game.
 ---
 
 # Characters for 2D and 3D games
+
+## Start from the game, not from a character
+
+Who or what is on screen depends on the game: a racing game's hero is a car, an RPG needs a player, families of monsters, traders and mounts. Before choosing a tier, read `references/cast.md` and write the cast sheet: every role, how many appear at once, how large on screen, and where each comes from. Do not reach for a chibi figure because a game is in 3D.
+
+Whatever the subject, it is judged on four measures, and `scripts/subject.mjs` measures what a machine can:
+
+| Measure | The question |
+|---|---|
+| **Proportions** | Are the parts the right size against each other and against the world? |
+| **Surface** | Can you tell what it is made of without colour? |
+| **Shading and texture** | Are recesses darker than ridges, is there small detail, is there wear? |
+| **Physics** | Does it have weight: do loose parts lag, do wheels turn, do feet stay planted? |
+
+```bash
+node subject.mjs hero.glb --type person --style realistic --screen 0.3    # also: creature, vehicle, prop
+```
 
 ## Choose a tier first
 
@@ -43,7 +60,7 @@ One `.json` design file produces a 3D model, and 2D sprites are photographed fro
    node sheet.mjs hero.glb sheet.png     # 5 angles, silhouette, faces, poses, real size
    ```
    Open the sheet, edit the design file, build again. It usually takes 2 to 4 rounds.
-5. **Check**: `node check.mjs hero.glb`. Fix every FAIL line.
+5. **Check**: `node check.mjs hero.glb` (rig, clips, feet) and `node subject.mjs hero.glb --style stylised` (the four measures). Fix every FAIL line and judge every WARN.
 6. **Export 2D if needed**:
    ```bash
    node sprites.mjs hero.glb out/name --cell 128                                   # platformer, facing right

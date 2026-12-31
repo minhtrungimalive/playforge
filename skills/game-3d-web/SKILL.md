@@ -16,7 +16,7 @@ The target: one HTML file that opens on a phone, plays right away and logs no co
 
    Other genres still start from `adventure`: keep the scene and camera, replace the rules in `rules.js`. If the `game-maker` skill is present, read its genre entry first.
 3. **Build gameplay with effects off** (`?fx=`). Plain blocks show rule bugs at once and stop nice pictures from hiding a weak game. Read `references/gameplay.md` before writing rules, obstacles, camera or controls.
-4. **Swap in real models** for the main subjects. Read `references/models.md`: sources, licences, previews, slimming, wiring in. The starter ships one character, one hero car, five other cars and two mopeds. For a new character use the `game-character` skill, then replace `src/models/hero-ti.glb`.
+4. **Swap in real models** for the main subjects. What the main subject is depends on the game: a car for driving, a craft for flying, a person for adventure. If the `game-character` skill is present, write its cast sheet first (`references/cast.md` there) and judge every model with its `subject.mjs`. Read `references/models.md` here for sources, licences, previews, slimming and wiring in. The starter ships one character, one hero car, five other cars and two mopeds as placeholders: the cars are low-poly and do not match the street's realism, so replace them for anything beyond a prototype. A 3D game does not mean a chibi character.
 5. **Turn graphics on step by step**. Follow the `game-graphics-12` skill if present. The twelve switches are in `src/fx.js`.
 6. **Verify** as below, fix, repeat.
 

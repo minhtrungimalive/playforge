@@ -10,7 +10,7 @@ Six skills that teach Claude to make games: from an idea to something playable o
 |---|---|
 | [game-maker](skills/game-maker/SKILL.md) | The starting point for any genre. Three playable 2D samples, a shared quality standard, and a script that grades any HTML game |
 | [game-3d-web](skills/game-3d-web/SKILL.md) | 3D games in the browser with Three.js. Two playable samples: island adventure and city driving |
-| [game-character](skills/game-character/SKILL.md) | Characters in three tiers: realistic, seamless chibi, cartoon. Exports GLB, sprite sheets and pixel art |
+| [game-character](skills/game-character/SKILL.md) | Works out the cast from the game, then builds people in three tiers: realistic, seamless chibi, cartoon. Measures any model on proportions, surface, shading and physics. Exports GLB, sprite sheets and pixel art |
 | [game-graphics-12](skills/game-graphics-12/SKILL.md) | Twelve techniques, in order, that take flat graphics to near-realistic |
 | [game-animation](skills/game-animation/SKILL.md) | Trailers and short films rendered from a game scene to MP4 |
 | [game-from-video](skills/game-from-video/SKILL.md) | Turns a gameplay video into a brief you can build from |
