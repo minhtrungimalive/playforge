@@ -1,0 +1,32 @@
+# Runs the checks that need no browser on every pull request: the starter's bots, the depth systems, and each skill's front matter.
+name: check
+on: { pull_request: {}, push: { branches: [main, initial-release] } }
+permissions: { contents: read }
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Every SKILL.md has a valid name and description
+        run: |
+          python3 - <<'PY'
+          import glob, sys, yaml
+          bad = 0
+          for f in sorted(glob.glob('skills/*/SKILL.md')):
+              try:
+                  m = yaml.safe_load(open(f).read().split('---')[1]); assert m['name'] == f.split('/')[1] and 20 < len(m['description']) <= 1024
+                  print('ok  ', f, len(m['description']))
+              except Exception as e:
+                  bad += 1; print('FAIL', f, e)
+          sys.exit(bad)
+          PY
+      - name: 2D starter, bots and first-minute lesson
+        working-directory: skills/game-maker/assets/starter
+        run: npm install --no-audit --no-fund && npm test && npm run build
+      - name: Depth systems, measured drop rates and the hunt
+        working-directory: skills/game-maker/assets/systems
+        run: npm install --no-audit --no-fund && npm test && npm run build
+      - name: Difficulty curve tool runs on a sample
+        run: node skills/game-maker/scripts/curve.mjs skills/game-maker/assets/starter/src/games/survivor.js --seeds 10

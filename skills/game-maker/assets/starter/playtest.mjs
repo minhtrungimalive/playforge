@@ -1,6 +1,6 @@
 // Plays without a browser: node playtest.mjs [rounds]
 // Every game must: be winnable by a bot, be lost by standing still, have a clonable state, give the same result for the same seed.
-import { noInput,H } from './src/core.js';
+import { noInput,H } from './src/core.js'; import { checkTheme } from './src/theme.js';
 import platformer from './src/games/platformer.js'; import match3,{ moves } from './src/games/match3.js'; import survivor from './src/games/survivor.js';
 const N=+process.argv[2]||60; let bad=0; const ok=(c,m)=>{ console.log(c?'  PASS ':'  FAIL ',m); if(!c) bad++; };
 const play=(g,seed,bot,max,check)=>{ const S=g.create(seed,0); let i=0; for(;i<max&&!S.over;i++){ g.step(S,{...noInput(),...(bot?.(S)||{})},H); check?.(S); } S.steps=i; return S; };
@@ -17,4 +17,11 @@ for(let l=0;l<platformer.levels;l++){ const got=new Set(), seen=new Set(); let q
 console.log(match3.name); { let w=0,fair=true; for(let s=1;s<=N;s++){ const S=play(match3,s,match3.bot,60*400,S=>{ if(S.ph==='idle'&&!S.over&&!moves(S.b).length) fair=false; }); finite(S); if(S.over==='win') w++; } ok(fair,'there is always a legal move'); ok(w/N>.5&&w/N<1,`a bot that looks one move ahead wins ${w}/${N}`); let r=0; for(let s=1;s<=N;s++) if(play(match3,s,S=>{ if(S.ph!=='idle') return {}; const m=moves(S.b)[0]; return {swipe:{x:13+(m.x+.5)*52,y:150+(m.y+.5)*52,dx:m.dx,dy:m.dy}}; },60*400).over==='win') r++; ok(r<w,`random play wins ${r}/${N}, less than thinking play`); }
 console.log(survivor.name); { let w=0,t=0; for(let s=1;s<=N;s++){ const S=play(survivor,s,survivor.bot,60*95*2); finite(S); if(S.over==='win') w++; } const idle=[]; for(let s=1;s<=N;s++) idle.push(play(survivor,s,S=>S.pick?{choose:0}:{},60*200)); t=idle.reduce((a,S)=>a+S.t,0)/N; const iw=idle.filter(S=>S.over==='win').length; ok(w/N>.4&&w/N<1,`the dodging bot wins ${w}/${N}`); ok(iw<N*.1,`standing still wins ${iw}/${N}, lasting ${t.toFixed(0)} seconds on average`); }
 for(const g of [match3,survivor]){ const a=play(g,7,g.bot,3000), b=play(g,7,g.bot,3000); ok(JSON.stringify(a)===JSON.stringify(b),g.name+': same seed, same result'); }
+console.log('Art direction'); for(const g of [platformer,match3,survivor]) for(const r of checkTheme(g.theme)) ok(r.ok,`${g.name}: ${r.msg}`);
+// The first-minute lesson: doing what it asks finishes it, doing nothing never does, and it never blocks the game.
+import { teach } from './src/teach.js';
+for(const g of [platformer,match3,survivor]){ if(!g.teach) continue; console.log(g.name+': first minute');
+  const run=(bot,max)=>{ const S=g.create(3,0), L=teach(g.teach); let i=0, at=[]; for(;i<max&&!S.over&&L.active;i++){ const I={...noInput(),...(bot?.(S)||{})}, k=L.index; L.update(S,g.step(S,I,H),I,H); if(L.index!==k) at.push((i*H).toFixed(1)); } return {L,at,t:i*H,S}; };
+  const a=run(g.bot,60*90), b=run(null,60*90); ok(!a.L.active,`a player who does what it asks finishes the ${g.teach.length} steps in ${a.t.toFixed(0)} s (steps done at ${a.at.join(', ')} s)`); ok(a.t<75,'and within the first 75 seconds'); ok(b.L.index<g.teach.length,`doing nothing stops at step ${b.L.index+1}: the lesson waits for the action, not for time`);
+  ok(g.teach.every(s=>s.say.length<=60),'every prompt fits one line on a phone (60 characters or fewer)'); }
 console.log(bad?`${bad} failures`:'All passed'); process.exit(bad?1:0);
