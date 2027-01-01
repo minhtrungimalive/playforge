@@ -10,7 +10,7 @@ Six skills that teach Claude to make games: from an idea to something playable o
 
 | Skill | What it does |
 |---|---|
-| [game-maker](skills/game-maker/SKILL.md) | The starting point for any genre. Three playable 2D samples, a shared quality standard, and a script that grades any HTML game. Depth systems for longer games: measured drop tables, inventory and upgrades, levels, monster zones, target and area abilities |
+| [game-maker](skills/game-maker/SKILL.md) | The starting point for any genre. Three playable 2D samples, an art kit (background layers, light, tiles, outlined sprites), one theme per game with a contrast check, designed screens, a shared quality standard, and a script that grades any HTML game. Depth systems for longer games: measured drop tables, inventory and upgrades, levels, monster zones, target and area abilities |
 | [game-3d-web](skills/game-3d-web/SKILL.md) | 3D games in the browser with Three.js. Two playable samples: island adventure and city driving |
 | [game-character](skills/game-character/SKILL.md) | Works out the cast from the game, then builds people in three tiers: realistic, seamless chibi, cartoon. Measures any model on proportions, surface, shading and physics. Exports GLB, sprite sheets and pixel art |
 | [game-graphics-12](skills/game-graphics-12/SKILL.md) | Twelve techniques, in order, that take flat graphics to near-realistic |
@@ -22,6 +22,23 @@ Six skills that teach Claude to make games: from an idea to something playable o
 A robed mage built with the realistic tier, casting an area spell in the sample viewer:
 
 ![The caravan mage: portrait, meteor circle, frost nova, lightning](docs/mage.jpg)
+
+## Organised like a studio
+
+Each skill, and each guide inside it, stands in for one department. The aim is work that could ship, not work that merely runs.
+
+| Department | Where it lives | State |
+|---|---|---|
+| Engineering and QA | `game-maker` core, bots, `audit.py`; `game-3d-web` | In place |
+| Characters | `game-character` | In place |
+| 3D graphics | `game-graphics-12` | In place |
+| Art direction | `game-maker/references/art-direction.md`, `theme.js` | In place for 2D |
+| 2D art | `game-maker/references/art-2d.md`, `art.js` | In place |
+| Interface | `game-maker/references/ui.md`, `ui.js` | In place for 2D |
+| Level design and difficulty | | Next |
+| First-minute teaching | | Next |
+
+![The 2D samples before and after the art and interface work](docs/2d-before-after.jpg)
 
 ## Install
 

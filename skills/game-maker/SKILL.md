@@ -16,7 +16,7 @@ description: Makes games of any genre (platformer, match-3, shooter, survivor, a
    - 3D: the `game-3d-web` skill.
    - An existing Unity, Godot or Phaser project: work inside it, to the same standard.
 4. **Grey-box build**: plain shapes, complete rules, bots playing it. Pass **Gate A** before drawing anything.
-5. **Game feel**, **visuals**, **levels and difficulty**, following `references/feel.md` and the art direction in the brief.
+5. **Art direction, then visuals and interface.** Write the game's `theme` first (`references/art-direction.md`), build depth, light and material with the art kit (`references/art-2d.md`), and give it designed screens (`references/ui.md`). Then **game feel**, **levels and difficulty** from `references/feel.md`.
    - **Depth**, when the game is meant to be played for more than one sitting (RPG, open world, loot, progression, or the user calls it shallow): read `references/depth.md` and start from `assets/systems/`, which holds measured drop tables, items, a chest and forge, monster zones, levels, and target and area abilities, with the checks that keep them honest.
 6. **Grade it**: `audit.py` for Gate B, your eyes for Gates C and D. Fix the three weakest points and grade again.
 
@@ -36,6 +36,14 @@ Three sample games share one core and show how a game is written. Read the close
 
 `core.js` handles the loop, touch and keys, synthesised sound, particles, shake and saved scores. A game is one object that follows the contract written at the top of `core.js`.
 
+The look comes from three more files, shared by every game:
+
+| File | What it gives | Guide |
+|---|---|---|
+| `theme.js` | One palette, typeface and shape per game, with a contrast check | `references/art-direction.md` |
+| `art.js` | Background layers, mist, tiles with rounded edges and grass, outlined sprites, shadows, a light pass | `references/art-2d.md` |
+| `ui.js` + `index.html` | Title screen with the game playing behind it, chips, buttons, pause, result with stars | `references/ui.md` |
+
 **The key part of the contract: `step(S, input, dt)` only reads and changes data.** No drawing, no sound, no `Math.random` (use `rnd(S)`). Anything worth seeing or hearing is returned as an event, and `fx` does the rest. That is why bots can play hundreds of rounds in seconds in Node, why any bug can be replayed from its seed, and why changing the art cannot break the rules.
 
 ## Verification
@@ -50,6 +58,7 @@ python scripts/audit.py dist/index.html --out audit    # the shared standard; wo
 - A bot can win, but not every time (unless the game only asks you to reach a goal). Standing still or mashing buttons loses or does far worse.
 - Every level can be finished and every item can be reached. For fixed levels, let a path finder prove it (`solve` in `playtest.mjs`): eyes often miss a ledge that is just too high.
 - No NaN, and the same seed gives the same result.
+- The art direction passes `checkTheme`: text is readable and playable things stand out from the scenery.
 - For a game with loot or levels: every drop rate is measured against its table, and a bot's long hunt ends at the level, death count and loot you intended (`assets/systems/playtest.mjs`).
 - Open the screenshots: text is readable, the character stands out from the background, buttons do not cover the play area.
 - Try real touch: swipe, hold, pause, lose and replay.
