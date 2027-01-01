@@ -97,6 +97,40 @@ class Warrior:
             for b in ch:
                 d=W[0][b].to_quaternion()@W[-1][b].to_quaternion().inverted()
                 for i in range(n): t=i/(n-1); W[i][b]=Matrix.LocRotScale(W[i][b].translation,Quaternion().slerp(d,t*t*(3-2*t))@W[i][b].to_quaternion(),None)
+def val(keys,t):
+    """Value at time t from [(time, value), ...], eased between keys."""
+    if t<=keys[0][0]: return keys[0][1]
+    for (a,va),(b,vb) in zip(keys,keys[1:]):
+        if t<=b: k=(t-a)/(b-a); k=k*k*(3-2*k); return va+(vb-va)*k
+    return keys[-1][1]
+class Keyed(Warrior):
+    """Strikes, flinches and falls made by hand on top of a captured clip: shoulder, elbow, a turn and lean of the body, and the whole figure tipping over.
+    keys = dict(len=seconds, raise_=[(t,deg)...], elbow=..., out=..., left=..., twist=..., lean=..., wrist=..., fall=...); every entry but len is optional.
+    Angles are degrees about the world axes of a figure that faces -Y: X leans the body (+ forward) and lifts an arm (- forward), Z turns (- to its right), Y swings the right arm out (+)."""
+    def __init__(s,keys=None): s.keys=keys; s.tree={}
+    def turn(s,P,r,bone,axis,deg):
+        if abs(deg)<1e-4: return
+        if bone not in s.tree:
+            def under(b):
+                while b:
+                    if b==bone: return True
+                    b=r.par.get(b)
+                return False
+            s.tree[bone]=[b for b in r.order if under(b)]
+        piv=P[bone].translation.copy(); M=Matrix.Translation(piv)@Matrix.Rotation(math.radians(deg),4,axis)@Matrix.Translation(-piv)
+        for b in s.tree[bone]: P[b]=M@P[b]
+    def pose(s,P,t,r):
+        """Applies the keys to this frame's bones and returns the wrist angle, for whatever is held."""
+        k=s.keys
+        if not k: return 0
+        g=lambda n:val(k[n],t) if n in k else 0                      # children first, then the parts that carry them
+        s.turn(P,r,'Bip01 R Forearm','X',g('elbow')); s.turn(P,r,'Bip01 R UpperArm','Y',g('out')); s.turn(P,r,'Bip01 R UpperArm','X',g('raise_')); s.turn(P,r,'Bip01 L UpperArm','X',g('left'))
+        tw,ln=g('twist'),g('lean'); s.turn(P,r,'Bip01 Head','Z',-tw*.7)
+        for b,f in(('Bip01 Spine',.3),('Bip01 Spine1',.3),('Bip01 Spine2',.4)): s.turn(P,r,b,'Z',tw*f); s.turn(P,r,b,'X',ln*f)
+        if 'fall' in k:                                              # the whole figure tips over about its heels
+            piv=Vector((0,.10,0)); M=Matrix.Translation(piv)@Matrix.Rotation(math.radians(g('fall')),4,'X')@Matrix.Translation(-piv)
+            for b in r.order: P[b]=M@P[b]
+        return g('wrist')
 def addbones(a,L):
     bpy.context.view_layer.objects.active=a; bpy.ops.object.mode_set(mode='EDIT'); E=a.data.edit_bones
     for n,h,t,p in L: b=E.new(n); b.head=h; b.tail=t; b.parent=E[p]; b.use_deform=True

@@ -84,6 +84,7 @@ Things have weight, and weight shows as delay.
 |---|---|---|
 | People, creatures | Hair, cloth, tails, straps, pouches lag behind the body | Their own bones, driven by springs, at run time or written into the clips |
 | | The body shifts weight: hips drop on the planted foot, the chest turns against the hips | Captured motion, or the cartoon tier's clips |
+| | Every action the game has is a clip on the skeleton: attack, being hit, dying. Tilting or sliding the whole model is not an action | `Keyed` in `scripts/real/motion.py`, or captured motion |
 | | Feet do not slide | `check.mjs` prints the speed that matches each clip |
 | Vehicles | Wheels turn at speed divided by radius and steer | Separate wheel nodes that pivot at their centre |
 | | The body rolls in corners, dips under braking, squats on power | A few degrees on a spring, never rigid |
