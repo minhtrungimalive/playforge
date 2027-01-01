@@ -4,11 +4,13 @@ Six skills that teach Claude to make games: from an idea to something playable o
 
 ![Sample games: city driving, island adventure, platformer, match-3, survivor](docs/games.jpg)
 
+![Creatures sculpted and animated with the skills: scorpion, wolf, stone guardian, boss](docs/creatures.jpg)
+
 ## The skills
 
 | Skill | What it does |
 |---|---|
-| [game-maker](skills/game-maker/SKILL.md) | The starting point for any genre. Three playable 2D samples, a shared quality standard, and a script that grades any HTML game |
+| [game-maker](skills/game-maker/SKILL.md) | The starting point for any genre. Three playable 2D samples, a shared quality standard, and a script that grades any HTML game. Depth systems for longer games: measured drop tables, inventory and upgrades, levels, monster zones, target and area abilities |
 | [game-3d-web](skills/game-3d-web/SKILL.md) | 3D games in the browser with Three.js. Two playable samples: island adventure and city driving |
 | [game-character](skills/game-character/SKILL.md) | Works out the cast from the game, then builds people in three tiers: realistic, seamless chibi, cartoon. Measures any model on proportions, surface, shading and physics. Exports GLB, sprite sheets and pixel art |
 | [game-graphics-12](skills/game-graphics-12/SKILL.md) | Twelve techniques, in order, that take flat graphics to near-realistic |

@@ -20,6 +20,8 @@ The target: one HTML file that opens on a phone, plays right away and logs no co
 5. **Turn graphics on step by step**. Follow the `game-graphics-12` skill if present. The twelve switches are in `src/fx.js`.
 6. **Verify** as below, fix, repeat.
 
+For a game where the player roams a map instead of following one track, read `references/open-world.md` (one height function, zones you can tell apart from a distance, pools of creatures, a small map).
+
 ## What the starter contains
 
 **Adventure sample** (`src/adventure/`)

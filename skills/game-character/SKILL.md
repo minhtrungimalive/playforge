@@ -24,6 +24,8 @@ node subject.mjs hero.glb --type person --style realistic --screen 0.3    # also
 
 ## Choose a tier first
 
+People go through the tiers below. **Creatures** (animals, insects, golems, bosses) have their own route in `references/creatures.md`, whatever the tier of the people beside them.
+
 | Tier | When | How |
 |---|---|---|
 | **Realistic** | Grown-up 3D games, action, RPG, MMO, open world. The user names big-budget games, says "like real", or says a character is rough, stacked from blocks or badly proportioned | Read `references/realistic.md`, use `scripts/real/`. Two worked examples: an armoured warrior and a robed mage with a staff and three area spells |
@@ -44,7 +46,7 @@ One `.json` design file produces a 3D model, and 2D sprites are photographed fro
 |---|---|
 | A person or two-legged animal, toy or cartoon style | Build with `build3d.mjs` (below) |
 | A realistic person | `references/realistic.md` |
-| Four-legged monsters and animals | An openly licensed model, read `references/sources.md` |
+| Monsters and animals: four legs, many legs, golems, anything without a human skeleton | Read `references/creatures.md`: sculpt it, cut it at the joints, let the game move the parts (`scripts/creature/`, three worked examples). Or an openly licensed model, `references/sources.md` |
 | The user has a GLB | Skip building; run `check.mjs`, then `sheet.mjs` |
 | Small simple things in a 2D game (fireflies, round enemies) | Draw on canvas, as in the `game-maker` samples |
 | The user has a picture or drawing | Read it, turn its features into a design file, and say which details cannot be made |

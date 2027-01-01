@@ -1,6 +1,6 @@
 ---
 name: game-maker
-description: Makes games of any genre (platformer, match-3, shooter, survivor, adventure, tower defense, RPG, card, quiz, idle, sports, racing) from an idea to a build that plays on a phone, with touch controls, sound, saved scores and bots that check the game can be won. Use when someone says "make a game", "2D game", "mini game", brings a game idea, or says a game is boring, too hard, too easy or feels flat. This is the starting skill for every game request.
+description: Makes games of any genre (platformer, match-3, shooter, survivor, adventure, tower defense, RPG, card, quiz, idle, sports, racing) from an idea to a build that plays on a phone, with touch controls, sound, saved scores and bots that check the game can be won, and gives it depth when asked: loot with measured drop rates, inventory and upgrades, levels, monster zones on an open map, target and area abilities. Use when someone says "make a game", "2D game", "mini game", brings a game idea, or says a game is boring, shallow, too hard, too easy or feels flat. This is the starting skill for every game request.
 ---
 
 # Make a game of any genre
@@ -17,6 +17,7 @@ description: Makes games of any genre (platformer, match-3, shooter, survivor, a
    - An existing Unity, Godot or Phaser project: work inside it, to the same standard.
 4. **Grey-box build**: plain shapes, complete rules, bots playing it. Pass **Gate A** before drawing anything.
 5. **Game feel**, **visuals**, **levels and difficulty**, following `references/feel.md` and the art direction in the brief.
+   - **Depth**, when the game is meant to be played for more than one sitting (RPG, open world, loot, progression, or the user calls it shallow): read `references/depth.md` and start from `assets/systems/`, which holds measured drop tables, items, a chest and forge, monster zones, levels, and target and area abilities, with the checks that keep them honest.
 6. **Grade it**: `audit.py` for Gate B, your eyes for Gates C and D. Fix the three weakest points and grade again.
 
 Companion skills, when present: `game-character` (characters), `game-graphics-12` (3D graphics), `game-from-video` (analysing a reference video), `game-animation` (trailers).
@@ -49,6 +50,7 @@ python scripts/audit.py dist/index.html --out audit    # the shared standard; wo
 - A bot can win, but not every time (unless the game only asks you to reach a goal). Standing still or mashing buttons loses or does far worse.
 - Every level can be finished and every item can be reached. For fixed levels, let a path finder prove it (`solve` in `playtest.mjs`): eyes often miss a ledge that is just too high.
 - No NaN, and the same seed gives the same result.
+- For a game with loot or levels: every drop rate is measured against its table, and a bot's long hunt ends at the level, death count and loot you intended (`assets/systems/playtest.mjs`).
 - Open the screenshots: text is readable, the character stands out from the background, buttons do not cover the play area.
 - Try real touch: swipe, hold, pause, lose and replay.
 
