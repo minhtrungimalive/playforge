@@ -1,6 +1,6 @@
 ---
 name: game-maker
-description: Makes games of any genre (platformer, match-3, shooter, survivor, adventure, tower defense, RPG, card, quiz, idle, sports, racing) from an idea to a build that plays on a phone, with touch controls, sound, saved scores and bots that check the game can be won, and gives it depth when asked: loot with measured drop rates, inventory and upgrades, levels, monster zones on an open map, target and area abilities. Use when someone says "make a game", "2D game", "mini game", brings a game idea, or says a game is boring, shallow, too hard, too easy or feels flat. This is the starting skill for every game request.
+description: Makes games of any genre (platformer, match-3, shooter, survivor, adventure, tower defense, RPG, card, quiz, idle, sports, racing) from an idea to a build that plays on a phone, with touch controls, sound, saved scores and bots that check the game can be won, and gives it depth when asked, with loot at measured drop rates, inventory and upgrades, levels, monster zones on an open map, target and area abilities. Use when someone says "make a game", "2D game", "mini game", brings a game idea, or says a game is boring, shallow, too hard, too easy or feels flat. This is the starting skill for every game request.
 ---
 
 # Make a game of any genre
