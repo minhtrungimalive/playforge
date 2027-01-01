@@ -1,1 +1,1 @@
-{ "type":"module", "scripts":{ "test":"node playtest.mjs" } }
+{ "name":"game-systems","private":true,"type":"module","scripts":{"test":"node playtest.mjs","build":"node build.mjs"},"devDependencies":{"esbuild":"^0.28.2"} }

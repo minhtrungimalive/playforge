@@ -40,6 +40,7 @@ export class Juice{
 Juice.font='system-ui,sans-serif'; // set from the theme
 export const store={ get(k,d){ try{ return JSON.parse(localStorage.getItem('game.'+k))??d; }catch{ return d; } }, set(k,v){ try{ localStorage.setItem('game.'+k,JSON.stringify(v)); }catch{} } };
 
+import { teach,drawPrompt } from './teach.js';
 // ---- Runs a game on canvas ----
 export class Runner{
   constructor(canvas,{onEnd,onHud}={}){ this.c=canvas; this.g=canvas.getContext('2d'); this.onEnd=onEnd; this.onHud=onHud; this.keys=new Set(); this.pads=new Set(); this.in=noInput(); this.paused=true; this.t=0;
@@ -51,13 +52,15 @@ export class Runner{
     addEventListener('resize',()=>this.size()); let last=0,acc=0; const loop=t=>{ requestAnimationFrame(loop); const dt=Math.min(.1,(t-last)/1000||0); last=t; if(!this.game) return; if(!this.paused){ if(this.juice.stop>0) this.juice.stop-=dt; else{ acc+=dt; while(acc>=H){ this.tick(this.attract?{...noInput(),...(this.game.bot?.(this.S)||{})}:this.input()); acc-=H; } } this.t+=dt; this.juice.step(dt); } this.draw(); }; requestAnimationFrame(loop); }
   pt(e){ const v=this.view; return { x:(e.clientX*this.dpr-v.ox)/v.k, y:(e.clientY*this.dpr-v.oy)/v.k }; }
   size(){ const d=this.dpr=Math.min(devicePixelRatio||1,2), w=this.c.width=innerWidth*d|0, h=this.c.height=innerHeight*d|0, G=this.game; if(!G) return; const k=Math.min(w/G.W,h/G.H), ox=(w-G.W*k)/2, oy=(h-G.H*k)/2; this.view={k,ox,oy,x0:-ox/k,y0:-oy/k,x1:(w-ox)/k,y1:(h-oy)/k}; } // x0..x1, y0..y1: the real screen area, so the background can fill it
-  start(game,seed=1,level=0,attract=false){ this.attract=attract; this.level=level; this.game=game; this.S=game.create(seed,level); this.juice=new Juice(); this.t=0; this.in=noInput(); this.ptr=null; this.ended=false; this.paused=false; this.size(); }
+  start(game,seed=1,level=0,attract=false){ this.attract=attract; this.prompt=null;
+    // the first-minute lesson: once per player per game, never during the title's attract mode (see teach.js)
+    this.lesson=game.teach&&!attract?teach(game.teach,{seen:store.get('taught.'+game.id,false),onDone:()=>store.set('taught.'+game.id,true)}):null; this.level=level; this.game=game; this.S=game.create(seed,level); this.juice=new Juice(); this.t=0; this.in=noInput(); this.ptr=null; this.ended=false; this.paused=false; this.size(); }
   input(){ const i=this.in,K=this.keys,P=this.pads, has=(...a)=>a.some(k=>K.has(k)||P.has(k)); i.x=(has('ArrowRight','KeyD','right')?1:0)-(has('ArrowLeft','KeyA','left')?1:0); i.y=(has('ArrowDown','KeyS')?1:0)-(has('ArrowUp','KeyW')?1:0); i.jump=has('Space','ArrowUp','KeyW','jump');
     if(this.game.pad==='stick'&&this.ptr){ const dx=this.ptr.x-this.ptr.sx, dy=this.ptr.y-this.ptr.sy, l=Math.hypot(dx,dy); if(l>6){ const m=Math.min(1,l/46); i.x=dx/l*m; i.y=dy/l*m; } } return i; }
-  tick(i){ if(this.S.over){ if(this.attract){ if((this.wait=(this.wait||0)+1)>90){ this.wait=0; this.start(this.game,(this.S.r>>>0)%9973+2,this.level,true); } return; } if(!this.ended){ this.ended=true; setTimeout(()=>this.onEnd?.(this.S),700); } return; } for(const e of this.game.step(this.S,i,H)) this.game.fx[e.type]?.(e,this.juice); this.in.tap=this.in.swipe=null; this.in.jumpHit=false; }
+  tick(i){ if(this.S.over){ if(this.attract){ if((this.wait=(this.wait||0)+1)>90){ this.wait=0; this.start(this.game,(this.S.r>>>0)%9973+2,this.level,true); } return; } if(!this.ended){ this.ended=true; setTimeout(()=>this.onEnd?.(this.S),700); } return; } { const ev=this.game.step(this.S,i,H); for(const e of ev) this.game.fx[e.type]?.(e,this.juice); if(this.lesson) this.prompt=this.lesson.update(this.S,ev,i,H); } this.in.tap=this.in.swipe=null; this.in.jumpHit=false; }
   draw(){ const {g,view:v,juice:j}=this, s=j.shakeV; g.setTransform(1,0,0,1,0,0); g.globalAlpha=1; g.setTransform(v.k,0,0,v.k,v.ox+Math.sin(this.t*71)*s*v.k,v.oy+Math.cos(this.t*83)*s*v.k); this.game.draw(g,this.S,v,this.t,j);
     if(this.ptr&&this.game.pad==='stick'){ const p=this.ptr; g.fillStyle='#ffffff22'; g.beginPath(); g.arc(p.sx,p.sy,46,0,TAU); g.fill(); const l=Math.hypot(p.x-p.sx,p.y-p.sy)||1,m=Math.min(46,l); g.fillStyle='#ffffff66'; g.beginPath(); g.arc(p.sx+(p.x-p.sx)/l*m,p.sy+(p.y-p.sy)/l*m,20,0,TAU); g.fill(); }
-    g.setTransform(v.k,0,0,v.k,v.ox,v.oy); this.onHud?.(this.attract?[]:this.game.hud(this.S));
+    g.setTransform(v.k,0,0,v.k,v.ox,v.oy); this.onHud?.(this.attract?[]:this.game.hud(this.S)); if(this.prompt&&!this.S.over&&!this.attract) drawPrompt(g,v,this.prompt,this.t);
     if(j.flashV>0){ g.fillStyle=`rgba(255,255,255,${j.flashV})`; g.fillRect(v.x0,v.y0,v.x1-v.x0,v.y1-v.y0); } }
 }
 export const rr=(g,x,y,w,h,r)=>{ g.beginPath(); g.roundRect(x,y,w,h,r); };

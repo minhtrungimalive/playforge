@@ -16,8 +16,10 @@ description: Makes games of any genre (platformer, match-3, shooter, survivor, a
    - 3D: the `game-3d-web` skill.
    - An existing Unity, Godot or Phaser project: work inside it, to the same standard.
 4. **Grey-box build**: plain shapes, complete rules, bots playing it. Pass **Gate A** before drawing anything.
-5. **Art direction, then visuals and interface.** Write the game's `theme` first (`references/art-direction.md`), build depth, light and material with the art kit (`references/art-2d.md`), and give it designed screens (`references/ui.md`). Then **game feel**, **levels and difficulty** from `references/feel.md`.
-   - **Depth**, when the game is meant to be played for more than one sitting (RPG, open world, loot, progression, or the user calls it shallow): read `references/depth.md` and start from `assets/systems/`, which holds measured drop tables, items, a chest and forge, monster zones, levels, and target and area abilities, with the checks that keep them honest.
+5. **Art direction, then visuals and interface.** Write the game's `theme` first (`references/art-direction.md`), build depth, light and material with the art kit (`references/art-2d.md`), and give it designed screens (`references/ui.md`). Then **game feel** from `references/feel.md`.
+   - **The first minute**: teach by asking for one action at a time and waiting for it (`references/first-minute.md`, the `teach` list in a game and `src/teach.js`).
+   - **Levels and difficulty**: decide the curve first, then measure it with `scripts/curve.mjs`, which plays every level as an expert, an average player and a beginner and names walls, spikes and levels out of order (`references/levels.md`).
+   - **Depth**, when the game is meant to be played for more than one sitting (RPG, open world, loot, progression, or the user calls it shallow): read `references/depth.md` and start from `assets/systems/`, which holds measured drop tables, items, a chest screen with a forge (`bag.js`, `chest.css`, and `npm run build` for a demo page that runs the loop without a game), monster zones, levels, and target and area abilities, with the checks that keep them honest.
 6. **Grade it**: `audit.py` for Gate B, your eyes for Gates C and D. Fix the three weakest points and grade again.
 
 Companion skills, when present: `game-character` (characters), `game-graphics-12` (3D graphics), `game-from-video` (analysing a reference video), `game-animation` (trailers).
@@ -52,6 +54,7 @@ The look comes from three more files, shared by every game:
 node playtest.mjs            # bots play, no browser needed
 python scripts/shoot2d.py dist/index.html shots --plan "survivor:900,match3:400"
 python scripts/audit.py dist/index.html --out audit    # the shared standard; works on any HTML game, 3D included
+node scripts/curve.mjs src/games/mygame.js --svg curve.svg   # the difficulty curve, for three kinds of player
 ```
 
 `playtest.mjs` is written for the three samples. Rewrite the checks for the new game and keep these ideas (the full list is in `standard.md`):

@@ -1,0 +1,9 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Loot and chest demo</title>
+<style>*{box-sizing:border-box;margin:0}body{font:600 16px var(--font);color:var(--ink);background:#1a100b;min-height:100vh;padding:16px;display:grid;gap:14px;align-content:start;justify-items:center}button{font:inherit;font-weight:800;color:inherit;border:0;cursor:pointer}[hidden]{display:none!important}
+h1{font-size:22px;color:#ffe2a8}.bar{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.bar button{min-height:46px;padding:0 16px;border-radius:12px;background:#3a2519;box-shadow:inset 0 0 0 1.500px var(--line)}.bar button.pri{background:linear-gradient(#ffdf9a,var(--gold) 55%);color:#24160f}
+#log{width:min(100%,560px);min-height:220px;padding:12px 14px;border-radius:14px;background:#24160f;display:grid;gap:4px;align-content:start;font-size:15px}#tier{min-width:150px;text-align:center;align-self:center}p.note{max-width:560px;color:var(--dim);font-size:14px;text-align:center}/*CSS*/</style>
+<h1>Loot and chest</h1><p class="note">No game here: each button defeats monsters with the real drop table, so the loop of drop, chest, wear, forge and sell can be tried on its own.</p>
+<div class="bar"><button id="down" aria-label="Lower zone">◀</button><div id="tier"></div><button id="up" aria-label="Higher zone">▶</button></div>
+<div class="bar"><button id="k1" class="pri">Defeat 1 monster</button><button id="k50">Defeat 50</button><button id="ke">Defeat an elite</button><button id="kb">Defeat the boss</button><button id="open">Open the chest</button></div>
+<div id="log" aria-live="polite"></div><div id="bag" hidden role="dialog" aria-modal="true" aria-label="Chest"><div class="win"></div></div>
+<script>/*JS*/</script></html>

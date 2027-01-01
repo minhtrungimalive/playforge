@@ -12,6 +12,11 @@ const TYPE=[{hp:10,sp:62,r:11,c:'#a9b7d6',xp:1},{hp:7,sp:112,r:8,c:'#ff9e6d',xp:
 const card=i=>({x:28,y:214+i*92,w:W-56,h:80});
 export default { id:'survivor', name:'Lantern Watch', kind:'Survivor shooter', help:`Hold and drag to run, the lantern fires by itself. Survive ${END} seconds. Pick up glowing motes to level up and choose a power.`, W, H:HH, pad:'stick', levels:1,
   song:{ bpm:126, tracks:[{notes:[57,0,57,60,0,57,55,0,53,0,53,57,0,55,52,0],type:'triangle',vol:.05},{notes:[33,33,0,33,33,0,33,0,29,29,0,29,31,0,31,0],type:'sawtooth',vol:.035,len:.9}] },
+  // the first minute: one action at a time, each waited for (see references/first-minute.md)
+  teach:[ {say:'Hold and drag to run',until:(S,ev,I)=>(S.walked=(S.walked||0)+Math.hypot(I.x,I.y))>40,praise:'Good!'},
+    {say:'The lantern fires by itself. Stay clear of the shadows',when:S=>S.e.length>0,until:(S,ev)=>ev.some(e=>e.type==='kill')},
+    {say:'Pick up the glowing mote',when:S=>S.o.length>0,at:S=>S.o[0]&&{x:S.o[0].x,y:S.o[0].y},until:(S,ev)=>ev.some(e=>e.type==='orb'),praise:'That is how you grow'},
+    {say:'Choose a power',when:S=>!!S.pick,until:S=>!S.pick} ],
   create(seed){ return { r:seed, x:0,y:0,hp:5,max:5,inv:0,t:0,score:0,over:null, p:{rate:2.6,n:1,dmg:10,sp:150,pierce:0,mag:58}, cd:0,sp:0,lv:1,xp:0,need:6,pick:null,e:[],b:[],o:[],fx:1,mv:0,bossed:false }; },
   step(S,I,dt){ const ev=[], p=S.p;
     if(S.pick){ if(I.choose!=null||I.tap){ const k=I.choose??[0,1,2].findIndex(i=>{ const c=card(i); return I.tap.x>c.x&&I.tap.x<c.x+c.w&&I.tap.y>c.y&&I.tap.y<c.y+c.h; }); if(k>=0){ UP[S.pick[k]][2](p,S); S.pick=null; S.inv=Math.max(S.inv,.6); ev.push({type:'power'}); } } return ev; } // the world stops while choosing

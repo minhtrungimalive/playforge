@@ -35,8 +35,11 @@ Each skill, and each guide inside it, stands in for one department. The aim is w
 | Art direction | `game-maker/references/art-direction.md`, `theme.js` | In place for 2D |
 | 2D art | `game-maker/references/art-2d.md`, `art.js` | In place |
 | Interface | `game-maker/references/ui.md`, `ui.js` | In place for 2D |
-| Level design and difficulty | | Next |
-| First-minute teaching | | Next |
+| Level design and difficulty | `game-maker/references/levels.md`, `scripts/curve.mjs` | In place |
+| First-minute teaching | `game-maker/references/first-minute.md`, `teach.js` | In place for 2D |
+| Systems and economy | `game-maker/references/depth.md`, `assets/systems/` | In place |
+| Creatures | `game-character/references/creatures.md`, `scripts/creature/` | In place |
+| World building | `game-3d-web/references/open-world.md` | Guide only |
 
 ![The 2D samples before and after the art and interface work](docs/2d-before-after.jpg)
 
