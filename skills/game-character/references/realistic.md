@@ -93,6 +93,7 @@ What it adds to the toolbox:
 - **A thing held in the hand** gets its own bone (`Staff`). `Mage` in `wizard/4_export.py` places it every frame: upright, leaning a little with the forearm, sliding through the hand so its foot never goes below the ground, with the fingers closed round it. Do the same for a sword, a lantern or a shield.
 - **Clips cut from longer captures.** `read(name, step, length, start)` takes a part of a clip. The three casting clips are pieces of cheering clips: arms going up reads as calling something down.
 - **Cloth that would poke through** is removed where it is never seen: the trousers under the robe, the tunic under the mantle.
+- **A white character means its textures did not load.** In-app file previews and some embeds refuse the `blob:` addresses the stock GLB loader uses for embedded pictures. `viewer/inline-textures.js` decodes them from their bytes instead; wrap your loader with `inlineTextures(new GLTFLoader)` in any game that ships as one HTML file.
 - **Spells.** `viewer/spells.js` has three area effects (meteors, a ring of ice, lightning) built from one rune circle, one particle pool and a few pooled meshes and lights. A spell is: a one-shot clip, power gathering at the staff, then the effect at the moment the clip peaks. `models.json` lists them per character.
 
 <a id="motion"></a>

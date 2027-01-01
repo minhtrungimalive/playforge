@@ -9,6 +9,7 @@ import {OutputPass} from 'three/examples/jsm/postprocessing/OutputPass.js';
 import {dressReal,hairPass} from './real-material.js';
 import DATA from './models.js';
 import {makeSpells} from './spells.js';
+import {inlineTextures} from './inline-textures.js';
 const $=s=>document.querySelector(s), Q=new URLSearchParams(location.search);
 const R=new THREE.WebGLRenderer({antialias:false,powerPreference:'high-performance'}); document.body.prepend(R.domElement);
 R.toneMapping=THREE.ACESFilmicToneMapping; R.shadowMap.enabled=true; R.shadowMap.type=THREE.PCFShadowMap;
@@ -53,7 +54,7 @@ C.addPass(new RenderPass(S,cam));C.addPass(bloom);C.addPass(new OutputPass);
 const fin=new ShaderPass({uniforms:{tDiffuse:{value:null},t:{value:0}},vertexShader:'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:'varying vec2 u;uniform sampler2D tDiffuse;uniform float t;float h(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}void main(){vec3 c=texture2D(tDiffuse,u).rgb;vec2 d=u-.5;c*=1.-dot(d,d)*.75;c+=(h(gl_FragCoord.xy+t)-.5)*.018;gl_FragColor=vec4(c,1.);}'});C.addPass(fin);
 let W=1,H=1;function size(){W=innerWidth;H=innerHeight;const p=Math.min(devicePixelRatio,Q.has('lo')?1:PHONE?1.75:2);R.setPixelRatio(p);R.setSize(W,H);C.setPixelRatio(p);C.setSize(W,H);cam.aspect=W/H;cam.fov=W<H?36:28;cam.updateProjectionMatrix()}
 // ---------- characters
-const L=new GLTFLoader;L.setMeshoptDecoder(MeshoptDecoder);const CH={};let cur=null,name='';
+const L=inlineTextures(new GLTFLoader);L.setMeshoptDecoder(MeshoptDecoder);const CH={};let cur=null,name='';
 // spells: a one-shot clip, power gathering at the staff, then the effect at the moment the clip peaks
 const spells=makeSpells(S,cam),tip=new THREE.Vector3,glow=new THREE.Sprite(new THREE.SpriteMaterial({map:noiseTex((g,n)=>{const q=g.createRadialGradient(n/2,n/2,0,n/2,n/2,n/2);q.addColorStop(0,'#fff');q.addColorStop(.25,'rgba(120,220,255,.6)');q.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=q;g.fillRect(0,0,n,n)},128),blending:THREE.AdditiveBlending,depthWrite:false,transparent:true})),tipL=new THREE.PointLight(0x7fd8ff,0,5,2);glow.visible=false;S.add(glow,tipL);let casting=null,glowK=0;
 const tipAt=()=>cur.staff?cur.staff.localToWorld(tip.set(0,.86,0)):tip.set(P.x,1.6,P.z);
