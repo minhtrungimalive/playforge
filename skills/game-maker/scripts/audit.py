@@ -36,7 +36,10 @@ with sync_playwright() as p:
             if e.is_visible() and re.search(o.start,(e.inner_text() or "").strip(),re.I): return e
     def begin(g):
         e=start_btn(g)
-        if e: e.tap() if g.evaluate("navigator.maxTouchPoints")>0 else e.click()
+        if e:
+            tap=e.tap if g.evaluate("navigator.maxTouchPoints")>0 else e.click
+            try: tap(timeout=4000)
+            except Exception: tap(force=True)   # a button that never stops animating still gets pressed
         else: g.touchscreen.tap(g.viewport_size["width"]/2,g.viewport_size["height"]/2)
         g.wait_for_timeout(1200); return bool(e)
     print("Technical"); mb=f.stat().st_size/1048576; ok(mb<8,f"{mb:.1f} MB (aim for under 8 MB on mobile networks)",mb<25)

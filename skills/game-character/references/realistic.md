@@ -75,6 +75,29 @@ The example is there to learn from. A character you deliver needs its own design
 - Rigid pieces: the whole piece shares one set of weights taken at its centre. If each vertex takes its own, armour bends like rubber.
 - Skirts, scarves, long hair: their own bones. Skirts follow the thighs; scarf and hair are solved with springs and written into the clips, so any engine can play them.
 
+### A second example: the mage
+
+`wizard/` shows how far the same steps stretch when the character is not a soldier: a long robe in four simulated panels, a tabard over it, a mantle that finds the shoulders by casting rays down onto the body, a hood worn down with a long tail on spring bones, pouches and a scroll case on the belt, a circlet, and a staff.
+
+```bash
+bash fetch.sh people Male_Adult_05 Sports_Male_01
+bash fetch.sh clips m_idle_breathe_01 m_idle_look_around_01 m_walk_neutral_01 m_run_neutral_01 m_cheer_03 m_cheer_04 m_cheer_05
+python3 wizard/1_tailor.py && python3 wizard/2_robe.py && python3 wizard/view.py s2 abc
+python3 wizard/3_bake.py 2048 4 && python3 wizard/4_export.py
+node pack.mjs out/mage_raw.glb viewer/mage.glb 2048
+```
+
+What it adds to the toolbox:
+
+- **Another head.** Every Rocketbox adult shares one skeleton, so changing the person is two names: the folder (`Male_Adult_05`) and the mesh prefix (`m009`), in all four scripts. Pick from the previews; skip `M.face()` when the head already has the beard you want.
+- **A thing held in the hand** gets its own bone (`Staff`). `Mage` in `wizard/4_export.py` places it every frame: upright, leaning a little with the forearm, sliding through the hand so its foot never goes below the ground, with the fingers closed round it. Do the same for a sword, a lantern or a shield.
+- **Strikes made by hand.** The capture library has no fighting. `Keyed` in `motion.py` lays a strike, a flinch or a fall on top of a captured clip from a few keyed angles: shoulder, elbow, wrist, a turn and lean of the body, the whole figure tipping over. `warrior/4_export_raider.py` uses it for a fighter with the sword in the hand (`SWORD_IN_HAND=1 python3 warrior/2_armor.py` builds the sword on its own bone) and the clips `Slash`, `Cut`, `Hit`, `Death`; the mage's `Bolt` is made the same way. A character that attacks by leaning its whole body has no attack: give it one.
+- **A held thing is built where it is held.** Bones are keyed by rotation only, so the sword or staff must already stand in the closed hand in the rest pose; built anywhere else, it floats beside the hand.
+- **Clips cut from longer captures.** `read(name, step, length, start)` takes a part of a clip. The three casting clips are pieces of cheering clips: arms going up reads as calling something down.
+- **Cloth that would poke through** is removed where it is never seen: the trousers under the robe, the tunic under the mantle.
+- **A white character means its textures did not load.** In-app file previews and some embeds refuse the `blob:` addresses the stock GLB loader uses for embedded pictures. `viewer/inline-textures.js` decodes them from their bytes instead; wrap your loader with `inlineTextures(new GLTFLoader)` in any game that ships as one HTML file.
+- **Spells.** `viewer/spells.js` has three area effects (meteors, a ring of ice, lightning) built from one rune circle, one particle pool and a few pooled meshes and lights. A spell is: a one-shot clip, power gathering at the staff, then the effect at the moment the clip peaks. `models.json` lists them per character.
+
 <a id="motion"></a>
 ## Motion
 

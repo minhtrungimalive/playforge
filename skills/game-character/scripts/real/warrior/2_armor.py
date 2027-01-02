@@ -256,14 +256,18 @@ def kW(p):
     f=np.clip((1.50-p[2])/.62,0,1); c=np.array([0,.33,.66]); w3=np.maximum(0,1-np.abs(f-np.array([.17,.5,.83]))/.33); w3[0]=1 if f<.17 else w3[0]; w3[2]=1 if f>.83 else w3[2]; r0=1-smst(0,.06,f); w3=w3/w3.sum()*(1-r0); return {**{f'K{i+1}':float(x) for i,x in enumerate(w3) if x>.01},'Bip01 Spine2':float(r0)}
 two(VV,grid(nu,nv),nu,.003,'clothred',kW,2)
 # ---- large sword on the back
-c=np.array([.03,.205,1.24]); d=np.array([-.55,.0,.835]); d/=np.linalg.norm(d); bk=np.array([0,1.,0]); sw={'Bip01 Spine2':.7,'Bip01 Spine1':.3}; x=np.cross(d,bk)
+c=np.array([.03,.205,1.24]); d=np.array([-.55,.0,.835]); d/=np.linalg.norm(d); bk=np.array([0,1.,0]); DRAWN=bool(os.environ.get('SWORD_IN_HAND'))   # set it to put the sword on its own bone, for a fighter who holds it
+if DRAWN:   # built standing in the closed hand, blade up: a bone is keyed by rotation only, so the sword must already sit where it is held
+    GRIP=J('R Hand')*.4+J('R Finger2')*.6+np.array([0,-.012,-.012]); d=np.array([0,0,-1.]); bk=np.array([1.,0,0]); c=GRIP-d*.41
+x=np.cross(d,bk)
+sw={'Sword':1.} if DRAWN else {'Bip01 Spine2':.7,'Bip01 Spine1':.3}; np.save(OUT+'sword.npy',np.array([c+d*.41,-d]))   # grip point and blade direction
 def bar(l0,l1,secs,mat,n=16):
     V=[]
     for f,wx,wy in secs: 
         for k in range(n): t=2*np.pi*k/n; ct,st=math.cos(t),math.sin(t); V.append(c+d*(l0+(l1-l0)*f)+x*wx*np.sign(ct)*abs(ct)**.6+bk*wy*np.sign(st)*abs(st)**.8)
     add(V,grid(n,len(secs),True)+[tuple(range(n))[::-1],tuple((len(secs)-1)*n+k for k in range(n))],mat,sw)
-bar(-.52,.26,[(0,.018,.011),(.01,.029,.013),(.5,.031,.0135),(1,.033,.0145)],'wrap')
-for a,b,e_ in((-.535,-.44,.004),(-.12,-.07,.0035),(.20,.275,.005)): bar(a,b,[(0,.026+e_,.012+e_),(.06,.030+e_,.0145+e_),(.94,.031+e_,.0145+e_),(1,.027+e_,.012+e_)],'bronze')
+bar(-.52,.26,[(0,.004,.003),(.05,.024,.006),(.5,.029,.008),(1,.031,.009)],'steel') if DRAWN else bar(-.52,.26,[(0,.018,.011),(.01,.029,.013),(.5,.031,.0135),(1,.033,.0145)],'wrap')
+for a,b,e_ in(((.20,.275,.005),) if DRAWN else ((-.535,-.44,.004),(-.12,-.07,.0035),(.20,.275,.005))): bar(a,b,[(0,.026+e_,.012+e_),(.06,.030+e_,.0145+e_),(.94,.031+e_,.0145+e_),(1,.027+e_,.012+e_)],'bronze')
 bar(.275,.300,[(0,.03,.016),(.1,.074,.017),(.5,.080,.019),(.9,.074,.017),(1,.025,.014)],'bronze')
 bar(.30,.52,[(j/23,.0135+.0016*abs(math.sin(j*1.5)),.0115+.0016*abs(math.sin(j*1.5))) for j in range(24)],'cord'); bar(.52,.575,[(0,.014,.012),(.15,.021,.017),(.5,.025,.02),(.85,.019,.016),(1,.007,.007)],'bronze')
 # ---- headband and topknot

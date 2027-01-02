@@ -23,9 +23,8 @@ If everything shakes, nothing stands out. Respect the device's reduced-motion se
 - Raise it in waves: pressure, then a breather. A steady climb is tiring.
 - Change one number at a time and rerun 60 bot rounds to see the effect.
 
-## 2D art in code
-- Choose 5 to 7 colours before drawing. The background is darker and less saturated; playable things are bright and strong.
-- Three background layers moving at different speeds are enough for depth.
+## Visuals
+Decide the look first (`art-direction.md`), then build depth, light and material with the art kit (`art-2d.md`), then the screens (`ui.md`). Two rules of movement belong here:
 - Things at rest still breathe: a few pixels of sine movement.
 - Squash and stretch on take-off and landing, keeping the area constant.
 - Tell things apart by shape first, colour second.

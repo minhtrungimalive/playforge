@@ -1,6 +1,6 @@
 ---
 name: game-from-video
-description: Analyses a video or screen recording of a game (or a game-making tutorial) to extract gameplay, camera, controls, visual style and the techniques it mentions, then writes a brief complete enough to build from. Use when someone sends a video and says "make a game like this", "analyse this video", "how was this made", "clone this gameplay", or shares a TikTok, Reels or YouTube clip about a game.
+description: Analyses a video or screen recording of a game to extract gameplay, camera, controls, visual style and techniques, then writes a brief to build from. Use when someone sends a video or a TikTok, Reels or YouTube clip and says "make a game like this", "analyse this video" or "how was this made".
 ---
 
 # From video to game brief
