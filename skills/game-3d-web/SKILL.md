@@ -1,6 +1,6 @@
 ---
 name: game-3d-web
-description: Builds 3D games that run in the browser and on phones with Three.js, from two playable samples, a third-person adventure (a character who runs, jumps, collects and fights on an island) and city driving, reusable for walking tours, endless runners, RPGs and exploration. Includes scripts for screenshots, bot play, and finding and slimming models. Use when someone wants a 3D game or 3D world, wants a GLB or Sketchfab model in a game, or needs a Three.js game's camera, controls or performance fixed.
+description: Builds 3D games for the browser and phones with Three.js from two playable samples (third-person adventure, city driving), reusable for RPGs, runners, exploration and open maps. Use when someone wants a 3D game or world, a GLB or Sketchfab model in a game, or a Three.js game's camera, controls or performance fixed.
 ---
 
 # Build a 3D game for the web
@@ -22,35 +22,7 @@ The target: one HTML file that opens on a phone, plays right away and logs no co
 
 For a game where the player roams a map instead of following one track, read `references/open-world.md` (one height function, zones you can tell apart from a distance, pools of creatures, a small map).
 
-## What the starter contains
-
-**Adventure sample** (`src/adventure/`)
-
-| File | Role |
-|---|---|
-| `rules.js` | All rules: island shape, collision, jumping, batteries, enemies, bot. Pure data, runs in Node |
-| `scene.js` | Ground, water, grass, trees, rocks, lighthouse, items, particles |
-| `main.js` | Orbit camera, virtual stick, HUD, sound |
-| `../character3d.js` | Clip blending, foot-speed matching, blinking, expressions |
-
-**Driving sample and shared parts** (`src/`)
-
-| File | Role |
-|---|---|
-| `src/main.js` | State, rules in `step()`, camera, controls, HUD, automatic resolution |
-| `src/world.js` | Street built in segments, trees, parked mopeds, people, spray |
-| `src/models.js`, `src/models/` | GLB loading, car materials, spinning wheels, recolouring |
-| `src/atlas.js` | Shop signs, façades and windows drawn on canvas: change the text, change the street |
-| `src/film.js` | Film script (open with `?film`) |
-| `src/road.js` | Asphalt, damp film, puddles, tyre tracks, reflection |
-| `src/sky.js` | HDR sky, sun, shadows |
-| `src/materials.js` | Worn surfaces, light through leaves |
-| `src/sound.js` | Synthesised sound |
-| `src/noise.js` | Noise and normal textures from code |
-| `src/post.js` | AO, sun rays, motion blur, colour grade |
-| `src/fx.js` | 0..1 switches for the 12 effects |
-
-`build.mjs` packs everything, models included, into one HTML of about 2.3 MB. Do not open the source `index.html` over `file://`: the browser blocks modules and the page stays white.
+The file-by-file map of the starter and the phone performance notes are in `references/starter.md`; read it before editing code.
 
 ## Verification
 
@@ -66,12 +38,6 @@ python scripts/shoot.py dist/index.html shots --ladder  # effects added one by o
 - A broken shader only logs an error and the object vanishes, so fix every error line the script prints.
 - Headless Chromium uses a software GPU: pictures are right but **FPS means nothing**. It can also hide rounding bugs that real GPUs show. Tell the user speed must be tested on a real device.
 - Automatic play: `__game.run(n, bot)` where `bot(S, input, traffic)` sets `input.target`. The bot must get much further than no steering, and no steering must lose. Check both, then the replay button and dragging.
-
-## Phone performance
-
-- Watch `renderer.info.render`: the starter uses about 320 draw calls and 830 thousand triangles with everything on (shadow and reflection passes included), about 520 thousand without reflection. The most expensive part is reflection (a second scene render), then shadows.
-- On weak devices reduce in this order: resolution, reflection, AO, shadow map size. The sample lowers resolution when over half the frames fall below 42 FPS, then turns off reflection, AO and sun rays.
-- Do not allocate objects per particle or per car inside the loop.
 
 ## Assets and brands
 

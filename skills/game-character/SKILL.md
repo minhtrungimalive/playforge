@@ -1,6 +1,6 @@
 ---
 name: game-character
-description: Works out the cast a game needs (people, creatures, vehicles, props) from what the game is, and creates characters for 2D and 3D games in three tiers, realistic (real human bodies, detailed skin and cloth, armour, cloth simulation, motion captured from people), seamless chibi (sculpted as one continuous surface, can be worn over a game's existing rig) and cartoon (a GLB built from a design file, 23 clips, sprite sheets, pixel art). Use when someone wants a character, hero, NPC, enemy, warrior, monster, a set of characters for a game, a vehicle or other main subject judged, a sprite, walk cycle, rig or character animation, names a big-budget game as a quality reference, says a character looks ugly, rough, stiff or badly proportioned, or has a GLB to check or put into a game.
+description: Works out the cast a game needs from what the game is, and makes characters and creatures for 2D and 3D in three tiers (realistic, seamless chibi, cartoon), plus monsters and animals without a human skeleton. Use when someone wants a character, hero, enemy, monster, vehicle or other main subject made or judged, a sprite, rig or animation, or says a character looks rough, stiff or badly proportioned.
 ---
 
 # Characters for 2D and 3D games
@@ -30,7 +30,7 @@ People go through the tiers below. **Creatures** (animals, insects, golems, boss
 |---|---|---|
 | **Realistic** | Grown-up 3D games, action, RPG, MMO, open world. The user names big-budget games, says "like real", or says a character is rough, stacked from blocks or badly proportioned | Read `references/realistic.md`, use `scripts/real/`. Two worked examples: an armoured warrior and a robed mage with a staff and three area spells |
 | **Seamless chibi** | Cute games that need polish, characters like collectible toys, or a game with its own rig whose characters look like stacked blocks | Read `references/chibi.md`, use `scripts/chibi/` |
-| **Cartoon** | Children's games, light phone games, 2D, pixel art, "make it cute" | The rest of this file |
+| **Cartoon** | Children's games, light phone games, 2D, pixel art, "make it cute" | `references/cartoon.md` |
 
 **Fixing characters in an existing game**: look at them first at their real size in play, read the project's art rules, keep the design and the rig, redo one or two characters and ask before doing the rest.
 
@@ -38,38 +38,9 @@ If it is unclear, choose by genre and say in one sentence which tier you chose. 
 
 ## The cartoon tier
 
-One `.json` design file produces a 3D model, and 2D sprites are photographed from that model. The character is therefore identical in every frame and direction, in 2D and 3D. Drawing frames one by one with an image generator usually changes the face and clothes between frames.
+A GLB built from a design file, 23 clips, sprite sheets and pixel art. The steps, commands and checks are in `references/cartoon.md`.
 
-### Choose a path
-
-| Situation | Do |
-|---|---|
-| A person or two-legged animal, toy or cartoon style | Build with `build3d.mjs` (below) |
-| A realistic person | `references/realistic.md` |
-| Monsters and animals: four legs, many legs, golems, anything without a human skeleton | Read `references/creatures.md`: sculpt it, cut it at the joints, let the game move the parts (`scripts/creature/`, three worked examples). Or an openly licensed model, `references/sources.md` |
-| The user has a GLB | Skip building; run `check.mjs`, then `sheet.mjs` |
-| Small simple things in a 2D game (fireflies, round enemies) | Draw on canvas, as in the `game-maker` samples |
-| The user has a picture or drawing | Read it, turn its features into a design file, and say which details cannot be made |
-
-### Workflow
-
-1. **The idea in three lines**: who they are, what they do in the game, one thing you recognise at once. Read `references/design.md` when designing.
-2. **Write the design file** from `references/spec.md`. Start from the closest example in `assets/examples/`.
-3. **Set up**: copy `scripts/` to a work folder and run `npm install` there. Python `playwright` and Chromium are also needed.
-4. **Build and look**:
-   ```bash
-   node build3d.mjs hero.json hero.glb
-   node sheet.mjs hero.glb sheet.png     # 5 angles, silhouette, faces, poses, real size
-   ```
-   Open the sheet, edit the design file, build again. It usually takes 2 to 4 rounds.
-5. **Check**: `node check.mjs hero.glb` (rig, clips, feet) and `node subject.mjs hero.glb --style stylised` (the four measures). Fix every FAIL line and judge every WARN.
-6. **Export 2D if needed**:
-   ```bash
-   node sprites.mjs hero.glb out/name --cell 128                                   # platformer, facing right
-   node sprites.mjs hero.glb out/name --style pixel --cell 64 --dirs 8 --view iso  # angled view, 8 directions
-   ```
-   A `.json` comes with it: frame counts, speed, anchor at the feet. Open the picture before delivering.
-7. **Put it in the game** with `assets/runtime/character3d.js` (Three.js) or `sprite2d.js` (canvas). Usage is at the top of each file. Unity, Unreal, Godot: read `references/sources.md`.
+Two shortcuts: if the user already has a GLB, skip building and run `check.mjs`, then `sheet.mjs`. Small simple things in a 2D game (fireflies, round enemies) are drawn on canvas as in the `game-maker` samples, with no model at all.
 
 ## Character review (at least twice)
 

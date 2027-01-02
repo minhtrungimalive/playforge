@@ -1,6 +1,6 @@
 ---
 name: game-animation
-description: Makes 3D animations, short films, trailers and ad clips from a Three.js game scene and exports MP4 video (portrait for TikTok and Reels, landscape for YouTube), covering shot lists, camera paths, cutting rhythm and frame-by-frame rendering. Use when someone wants an animation, a film from a game, a game trailer, a video export, a cinematic or a moving camera in a 3D scene. Not for editing existing video.
+description: Makes short films, trailers and ad clips from a Three.js game scene and exports MP4 (portrait or landscape), with a shot list, camera paths, cutting rhythm and frame-by-frame rendering. Use when someone wants an animation, trailer, cinematic or video export from a game or 3D scene. Not for editing existing video.
 ---
 
 # 3D animation from a game scene

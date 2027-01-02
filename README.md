@@ -6,6 +6,10 @@ Six skills that teach Claude to make games: from an idea to something playable o
 
 ![Creatures sculpted and animated with the skills: scorpion, wolf, stone guardian, boss](docs/creatures.jpg)
 
+## One command
+
+`node skills/game-maker/scripts/check.mjs <project>` runs every check a game project has (bots, build, the shared standard, the difficulty curve) and prints one scorecard with what to fix first.
+
 ## The skills
 
 | Skill | What it does |

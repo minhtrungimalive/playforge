@@ -1,6 +1,6 @@
 ---
 name: game-graphics-12
-description: Takes game or 3D scene graphics from flat colours to near-realistic with 12 specific techniques in the right order (procedural noise, normal, roughness, ambient occlusion, HDRI sky, soft shadows, planar reflection, subsurface scattering, particles, volumetric light, motion blur, colour grade). Use when someone says "make it realistic", "better graphics", says a game looks flat, fake or toy-like, a wet road looks like plastic, dark stripes appear on screen, or mentions any of the 12 techniques with Three.js, WebGL, Unity, Unreal or Godot.
+description: Takes game or 3D scene graphics from flat to near-realistic with 12 techniques in the right order (noise, normal, roughness, AO, HDRI, soft shadows, reflection, subsurface, particles, volumetric light, motion blur, colour grade). Use when someone says "make it realistic", "better graphics", or that a game looks flat, fake, toy-like or plastic, in Three.js, WebGL, Unity, Unreal or Godot.
 ---
 
 # 12 graphics keywords for 3D games

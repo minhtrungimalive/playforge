@@ -38,6 +38,8 @@ rows.forEach((r,i)=>{ const [ex,av,be]=r.by, prev=rows[i-1];
   if(r.by.some(b=>b.open>.5)) notes.push(`OPEN   ${name(r)}: more than half the rounds were still running after ${MAX} s. Raise --max, or the level has no end.`); });
 if(rows.length>3){ const f=rows[0].by[1].win, l=rows.at(-1).by[1].win; if(Math.abs(f-l)<.1) notes.push(`FLAT   the average player wins ${pct(f)} on the first level and ${pct(l)} on the last. The game does not get harder.`); }
 if(rows[0].by[2].win<.6) notes.push(`START  the beginner wins the first level only ${pct(rows[0].by[2].win)}. The first level should be nearly impossible to lose (80% or more).`);
+// a bot that cannot win says nothing about the levels: report that instead of a row of walls
+if(rows[0].by[0].win<.2){ notes.length=0; notes.push(`BOT    the game's own bot cannot finish the first level even with perfect reactions, so these numbers describe the bot and not the levels. Write a bot that can finish, or prove fixed levels with a path finder.`); }
 
 if(A.includes('--json')){ console.log(JSON.stringify({players:PLAYERS,rows,notes},null,1)); process.exit(notes.some(n=>/^(WALL|SPIKE)/.test(n))?1:0); }
 console.log(`\n${G.name||file}: ${levels.length} level${levels.length>1?'s':''}, ${SEEDS} rounds each per player\n`);
